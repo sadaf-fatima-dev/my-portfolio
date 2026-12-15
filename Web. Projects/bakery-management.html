@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="ur" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🥐 Sweet Crumbs — Bakery Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #fdf6ec;
+    --brown-dark: #2c1810;
+    --brown-mid: #7b3f2a;
+    --brown-light: #c4845a;
+    --gold: #d4a44c;
+    --gold-light: #f0c96e;
+    --green: #3d6b4f;
+    --red: #b03a2e;
+    --white: #fff9f3;
+    --shadow: 0 4px 24px rgba(44,24,16,0.12);
+    --radius: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--brown-dark);
+    min-height: 100vh;
+    display: flex;
+  }
+
+  /* ========== SIDEBAR ========== */
+  .sidebar {
+    width: 260px;
+    background: var(--brown-dark);
+    min-height: 100vh;
+    position: fixed;
+    left: 0; top: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0 0 24px;
+    z-index: 100;
+    box-shadow: 4px 0 32px rgba(44,24,16,0.25);
+  }
+
+  .sidebar-logo {
+    padding: 32px 28px 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .sidebar-logo h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    color: var(--gold-light);
+    font-style: italic;
+    line-height: 1.2;
+  }
+
+  .sidebar-logo span {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-style: normal;
+    display: block;
+    margin-top: 4px;
+  }
+
+  .nav-section {
+    padding: 20px 16px 8px;
+    font-size: 10px;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 28px;
+    color: rgba(255,255,255,0.65);
+    cursor: pointer;
+    transition: all 0.2s;
+    border-left: 3px solid transparent;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .nav-item:hover {
+    color: var(--gold-light);
+    background: rgba(255,255,255,0.05);
+  }
+
+  .nav-item.active {
+    color: var(--gold-light);
+    background: rgba(212,164,76,0.12);
+    border-left-color: var(--gold);
+  }
+
+  .nav-item .icon { font-size: 18px; }
+
+  /* ========== MAIN CONTENT ========== */
+  .main {
+    margin-left: 260px;
+    flex: 1;
+    padding: 32px;
+    min-height: 100vh;
+  }
+
+  /* ========== PAGES ========== */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ========== TOP BAR ========== */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+  }
+
+  .page-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--brown-dark);
+  }
+
+  .page-title span {
+    color: var(--brown-light);
+    font-style: italic;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .date-badge {
+    background: var(--brown-dark);
+    color: var(--gold-light);
+    padding: 8px 16px;
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  /* ========== STAT CARDS ========== */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-bottom: 32px;
+  }
+
+  .stat-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s;
+  }
+
+  .stat-card:hover { transform: translateY(-3px); }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 80px; height: 80px;
+    border-radius: 0 16px 0 80px;
+    opacity: 0.15;
+  }
+
+  .stat-card:nth-child(1)::before { background: var(--gold); }
+  .stat-card:nth-child(2)::before { background: var(--green); }
+  .stat-card:nth-child(3)::before { background: var(--brown-light); }
+  .stat-card:nth-child(4)::before { background: var(--red); }
+
+  .stat-icon { font-size: 28px; margin-bottom: 12px; }
+  .stat-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--brown-dark);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 13px;
+    color: #888;
+    margin-top: 6px;
+    font-weight: 500;
+  }
+  .stat-change {
+    font-size: 12px;
+    margin-top: 8px;
+    font-weight: 600;
+  }
+  .stat-change.up { color: var(--green); }
+  .stat-change.down { color: var(--red); }
+
+  /* ========== CARDS ========== */
+  .card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+  }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* ========== TABLE ========== */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th {
+    background: var(--cream);
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--brown-mid);
+    font-weight: 600;
+    border-radius: 8px;
+  }
+
+  td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #f0e8df;
+    font-size: 14px;
+    color: var(--brown-dark);
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #fdf0e6; }
+
+  .badge {
+    padding: 4px 12px;
+    border-radius: 50px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .badge-green { background: #e8f5ee; color: var(--green); }
+  .badge-gold { background: #fef3d8; color: #9a6f1a; }
+  .badge-red { background: #fde8e6; color: var(--red); }
+  .badge-blue { background: #e6f0fd; color: #1a4a9a; }
+
+  /* ========== BUTTONS ========== */
+  .btn {
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .btn-primary {
+    background: var(--brown-dark);
+    color: var(--gold-light);
+  }
+  .btn-primary:hover { background: var(--brown-mid); transform: translateY(-1px); }
+
+  .btn-gold {
+    background: var(--gold);
+    color: white;
+  }
+  .btn-gold:hover { background: var(--gold-light); color: var(--brown-dark); }
+
+  .btn-sm {
+    padding: 6px 14px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+
+  .btn-danger { background: #fde8e6; color: var(--red); }
+  .btn-danger:hover { background: var(--red); color: white; }
+
+  .btn-edit { background: #fef3d8; color: #9a6f1a; }
+  .btn-edit:hover { background: var(--gold); color: white; }
+
+  /* ========== FORM ========== */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .form-group.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--brown-mid);
+    letter-spacing: 0.5px;
+  }
+
+  input, select, textarea {
+    padding: 12px 16px;
+    border: 2px solid #e8ddd5;
+    border-radius: 10px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--brown-dark);
+    background: var(--cream);
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--gold);
+    background: white;
+  }
+
+  textarea { resize: vertical; min-height: 80px; }
+
+  /* ========== GRID LAYOUTS ========== */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .three-col { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; }
+
+  /* ========== PRODUCT CARDS ========== */
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .product-card {
+    background: white;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s;
+    cursor: pointer;
+  }
+
+  .product-card:hover { transform: translateY(-4px); }
+
+  .product-img {
+    height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 60px;
+    background: linear-gradient(135deg, #fdf0e6, #fce4cc);
+  }
+
+  .product-info { padding: 16px; }
+
+  .product-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .product-cat {
+    font-size: 12px;
+    color: #999;
+    margin-bottom: 10px;
+  }
+
+  .product-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .product-price {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--brown-mid);
+  }
+
+  /* ========== CHART BAR ========== */
+  .chart-bar-wrap {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    height: 160px;
+    padding: 0 8px;
+  }
+
+  .bar-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+
+  .bar {
+    width: 100%;
+    border-radius: 8px 8px 0 0;
+    transition: all 0.5s ease;
+    position: relative;
+    min-height: 8px;
+  }
+
+  .bar-label {
+    font-size: 11px;
+    color: #999;
+    font-weight: 600;
+  }
+
+  .bar-val {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--brown-mid);
+  }
+
+  /* ========== MODAL ========== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(44,24,16,0.5);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: white;
+    border-radius: 20px;
+    padding: 36px;
+    width: 560px;
+    max-width: 95vw;
+    box-shadow: 0 20px 60px rgba(44,24,16,0.3);
+    animation: modalIn 0.3s ease;
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.9) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 24px;
+    color: var(--brown-dark);
+  }
+
+  .modal-footer {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    margin-top: 24px;
+  }
+
+  /* ========== ALERT ========== */
+  .alert {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    background: var(--brown-dark);
+    color: var(--gold-light);
+    padding: 16px 24px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: 0 8px 32px rgba(44,24,16,0.3);
+    z-index: 9999;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.4s ease;
+  }
+
+  .alert.show { transform: translateY(0); opacity: 1; }
+
+  /* ========== ORDER SUMMARY ========== */
+  .order-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px dashed #e8ddd5;
+    font-size: 14px;
+  }
+
+  .order-total {
+    display: flex;
+    justify-content: space-between;
+    padding: 16px 0 0;
+    font-size: 18px;
+    font-weight: 700;
+    font-family: 'Playfair Display', serif;
+    color: var(--brown-mid);
+  }
+
+  /* ========== PROGRESS ========== */
+  .progress-wrap { margin-bottom: 16px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; font-weight: 500; }
+  .progress-bar { background: #f0e8df; border-radius: 50px; height: 10px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 50px; background: linear-gradient(90deg, var(--gold), var(--brown-light)); transition: width 1s ease; }
+
+  /* ========== INVENTORY ALERT ========== */
+  .inv-alert {
+    background: #fde8e6;
+    border-left: 4px solid var(--red);
+    padding: 14px 18px;
+    border-radius: 0 10px 10px 0;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .inv-alert-text { font-size: 14px; }
+  .inv-alert-text strong { color: var(--red); }
+
+  /* ========== RECENT ACTIVITY ========== */
+  .activity-item {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 14px 0;
+    border-bottom: 1px solid #f0e8df;
+  }
+
+  .activity-dot {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .activity-dot.order { background: #fef3d8; }
+  .activity-dot.stock { background: #fde8e6; }
+  .activity-dot.sale { background: #e8f5ee; }
+
+  .activity-text { font-size: 14px; line-height: 1.5; }
+  .activity-time { font-size: 12px; color: #aaa; margin-top: 2px; }
+
+  /* ========== SCROLLBAR ========== */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #d4b896; border-radius: 10px; }
+
+  /* ========== RESPONSIVE ========== */
+  @media (max-width: 900px) {
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .product-grid { grid-template-columns: 1fr 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <h1>🥐 Sweet Crumbs</h1>
+    <span>Bakery Management System</span>
+  </div>
+
+  <div class="nav-section">Main</div>
+  <div class="nav-item active" onclick="showPage('dashboard', this)">
+    <span class="icon">📊</span> Dashboard
+  </div>
+  <div class="nav-item" onclick="showPage('products', this)">
+    <span class="icon">🍰</span> Products
+  </div>
+  <div class="nav-item" onclick="showPage('orders', this)">
+    <span class="icon">🛒</span> Orders
+  </div>
+
+  <div class="nav-section">Management</div>
+  <div class="nav-item" onclick="showPage('inventory', this)">
+    <span class="icon">📦</span> Inventory
+  </div>
+  <div class="nav-item" onclick="showPage('employees', this)">
+    <span class="icon">👥</span> Employees
+  </div>
+  <div class="nav-item" onclick="showPage('customers', this)">
+    <span class="icon">💌</span> Customers
+  </div>
+
+  <div class="nav-section">Reports</div>
+  <div class="nav-item" onclick="showPage('reports', this)">
+    <span class="icon">📈</span> Sales Reports
+  </div>
+  <div class="nav-item" onclick="showPage('settings', this)">
+    <span class="icon">⚙️</span> Settings
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- ===== DASHBOARD ===== -->
+  <div class="page active" id="page-dashboard">
+    <div class="topbar">
+      <div class="page-title">Good Morning, <span>Ahmad!</span> 🌅</div>
+      <div class="topbar-right">
+        <div class="date-badge" id="current-date"></div>
+        <button class="btn btn-gold" onclick="openModal('orderModal')">+ New Order</button>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">💰</div>
+        <div class="stat-value">₨47,850</div>
+        <div class="stat-label">Today's Revenue</div>
+        <div class="stat-change up">↑ 12% from yesterday</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🛒</div>
+        <div class="stat-value">143</div>
+        <div class="stat-label">Orders Today</div>
+        <div class="stat-change up">↑ 8 new orders</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🍰</div>
+        <div class="stat-value">38</div>
+        <div class="stat-label">Items in Menu</div>
+        <div class="stat-change up">↑ 2 new items</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">⚠️</div>
+        <div class="stat-value">5</div>
+        <div class="stat-label">Low Stock Alerts</div>
+        <div class="stat-change down">↓ Needs restocking</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">📊 Weekly Sales</div>
+        <div class="chart-bar-wrap">
+          <div class="bar-col">
+            <div class="bar-val">₨32k</div>
+            <div class="bar" style="height:70%; background: linear-gradient(180deg,#d4a44c,#c4845a);"></div>
+            <div class="bar-label">Mon</div>
+          </div>
+          <div class="bar-col">
+            <div class="bar-val">₨28k</div>
+            <div class="bar" style="height:60%; background: linear-gradient(180deg,#d4a44c,#c4845a);"></div>
+            <div class="bar-label">Tue</div>
+          </div>
+          <div class="bar-col">
+            <div class="bar-val">₨41k</div>
+            <div class="bar" style="height:85%; background: linear-gradient(180deg,#2c1810,#7b3f2a);"></div>
+            <div class="bar-label">Wed</div>
+          </div>
+          <div class="bar-col">
+            <div class="bar-val">₨35k</div>
+            <div class="bar" style="height:72%; background: linear-gradient(180deg,#d4a44c,#c4845a);"></div>
+            <div class="bar-label">Thu</div>
+          </div>
+          <div class="bar-col">
+            <div class="bar-val">₨52k</div>
+            <div class="bar" style="height:100%; background: linear-gradient(180deg,#3d6b4f,#5a9470);"></div>
+            <div class="bar-label">Fri</div>
+          </div>
+          <div class="bar-col">
+            <div class="bar-val">₨48k</div>
+            <div class="bar" style="height:92%; background: linear-gradient(180deg,#d4a44c,#c4845a);"></div>
+            <div class="bar-label">Sat</div>
+          </div>
+          <div class="bar-col">
+            <div class="bar-val">₨47k</div>
+            <div class="bar" style="height:89%; background: linear-gradient(180deg,#b03a2e,#d4614e);"></div>
+            <div class="bar-label">Sun</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔥 Recent Activity</div>
+        <div class="activity-item">
+          <div class="activity-dot order">🛒</div>
+          <div>
+            <div class="activity-text"><strong>Order #1143</strong> placed by Sara Khan — 2x Chocolate Cake, 1x Croissant</div>
+            <div class="activity-time">5 minutes ago</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot stock">📦</div>
+          <div>
+            <div class="activity-text"><strong>Low stock alert:</strong> Butter (500g remaining)</div>
+            <div class="activity-time">22 minutes ago</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot sale">💰</div>
+          <div>
+            <div class="activity-text"><strong>₨12,500</strong> daily target achieved for Croissants</div>
+            <div class="activity-time">1 hour ago</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot order">🛒</div>
+          <div>
+            <div class="activity-text"><strong>Order #1142</strong> delivered to Ali Hassan</div>
+            <div class="activity-time">1.5 hours ago</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">🏆 Top Selling Items</div>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>🍫 Chocolate Truffle Cake</span><span>287 sold</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:90%"></div></div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>🥐 Butter Croissant</span><span>241 sold</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:76%"></div></div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>🧁 Red Velvet Cupcake</span><span>198 sold</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:62%"></div></div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>🍞 Sourdough Bread</span><span>164 sold</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:51%"></div></div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>🎂 Black Forest Cake</span><span>132 sold</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:41%"></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⚠️ Recent Orders Status</div>
+        <table>
+          <thead><tr><th>Order</th><th>Customer</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>#1143</td><td>Sara Khan</td><td>₨2,400</td><td><span class="badge badge-blue">Pending</span></td></tr>
+            <tr><td>#1142</td><td>Ali Hassan</td><td>₨3,200</td><td><span class="badge badge-green">Delivered</span></td></tr>
+            <tr><td>#1141</td><td>Fatima R.</td><td>₨1,800</td><td><span class="badge badge-gold">Baking</span></td></tr>
+            <tr><td>#1140</td><td>Omar Sheikh</td><td>₨4,500</td><td><span class="badge badge-green">Delivered</span></td></tr>
+            <tr><td>#1139</td><td>Ayesha M.</td><td>₨960</td><td><span class="badge badge-red">Cancelled</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PRODUCTS ===== -->
+  <div class="page" id="page-products">
+    <div class="topbar">
+      <div class="page-title">Our <span>Menu</span> 🍰</div>
+      <button class="btn btn-primary" onclick="openModal('productModal')">+ Add Product</button>
+    </div>
+
+    <div class="product-grid" id="product-grid">
+      <!-- JS rendered -->
+    </div>
+  </div>
+
+  <!-- ===== ORDERS ===== -->
+  <div class="page" id="page-orders">
+    <div class="topbar">
+      <div class="page-title">Order <span>Management</span> 🛒</div>
+      <button class="btn btn-gold" onclick="openModal('orderModal')">+ New Order</button>
+    </div>
+    <div class="card">
+      <div class="card-title">📋 All Orders</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Order ID</th><th>Customer</th><th>Items</th><th>Amount</th><th>Date</th><th>Status</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="orders-table">
+          <!-- JS rendered -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== INVENTORY ===== -->
+  <div class="page" id="page-inventory">
+    <div class="topbar">
+      <div class="page-title">Inventory <span>Control</span> 📦</div>
+      <button class="btn btn-primary" onclick="openModal('inventoryModal')">+ Add Item</button>
+    </div>
+
+    <div class="card" style="margin-bottom:24px">
+      <div class="card-title">🚨 Low Stock Alerts</div>
+      <div class="inv-alert">
+        <div class="inv-alert-text"><strong>Butter</strong> — Only 500g remaining (Min: 2kg)</div>
+        <button class="btn btn-sm btn-gold">Reorder</button>
+      </div>
+      <div class="inv-alert">
+        <div class="inv-alert-text"><strong>Vanilla Extract</strong> — Only 120ml remaining (Min: 500ml)</div>
+        <button class="btn btn-sm btn-gold">Reorder</button>
+      </div>
+      <div class="inv-alert">
+        <div class="inv-alert-text"><strong>Cream Cheese</strong> — Only 300g remaining (Min: 1kg)</div>
+        <button class="btn btn-sm btn-gold">Reorder</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📦 All Inventory Items</div>
+      <table>
+        <thead>
+          <tr><th>Item</th><th>Category</th><th>Stock</th><th>Unit</th><th>Min Level</th><th>Cost/Unit</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>All-Purpose Flour</td><td>Base</td><td>25</td><td>kg</td><td>5kg</td><td>₨120</td><td><span class="badge badge-green">In Stock</span></td></tr>
+          <tr><td>Sugar</td><td>Sweetener</td><td>18</td><td>kg</td><td>4kg</td><td>₨95</td><td><span class="badge badge-green">In Stock</span></td></tr>
+          <tr><td>Butter</td><td>Fat</td><td>0.5</td><td>kg</td><td>2kg</td><td>₨480</td><td><span class="badge badge-red">Critical</span></td></tr>
+          <tr><td>Eggs</td><td>Binding</td><td>72</td><td>pcs</td><td>24</td><td>₨24</td><td><span class="badge badge-green">In Stock</span></td></tr>
+          <tr><td>Cocoa Powder</td><td>Flavoring</td><td>3.2</td><td>kg</td><td>1kg</td><td>₨380</td><td><span class="badge badge-gold">Low</span></td></tr>
+          <tr><td>Vanilla Extract</td><td>Flavoring</td><td>0.12</td><td>L</td><td>0.5L</td><td>₨650</td><td><span class="badge badge-red">Critical</span></td></tr>
+          <tr><td>Baking Powder</td><td>Leavening</td><td>2</td><td>kg</td><td>0.5kg</td><td>₨220</td><td><span class="badge badge-green">In Stock</span></td></tr>
+          <tr><td>Cream Cheese</td><td>Dairy</td><td>0.3</td><td>kg</td><td>1kg</td><td>₨720</td><td><span class="badge badge-red">Critical</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== EMPLOYEES ===== -->
+  <div class="page" id="page-employees">
+    <div class="topbar">
+      <div class="page-title">Our <span>Team</span> 👥</div>
+      <button class="btn btn-primary" onclick="openModal('employeeModal')">+ Add Employee</button>
+    </div>
+    <div class="card">
+      <div class="card-title">👥 Employee Directory</div>
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Role</th><th>Phone</th><th>Salary</th><th>Shift</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody id="employee-table">
+          <tr><td>Ahmad Raza</td><td>Head Baker</td><td>0300-1234567</td><td>₨45,000</td><td>Morning</td><td><span class="badge badge-green">Active</span></td><td><button class="btn btn-sm btn-edit">Edit</button></td></tr>
+          <tr><td>Fatima Malik</td><td>Pastry Chef</td><td>0321-9876543</td><td>₨38,000</td><td>Morning</td><td><span class="badge badge-green">Active</span></td><td><button class="btn btn-sm btn-edit">Edit</button></td></tr>
+          <tr><td>Hassan Ali</td><td>Cashier</td><td>0333-4567890</td><td>₨22,000</td><td>Evening</td><td><span class="badge badge-green">Active</span></td><td><button class="btn btn-sm btn-edit">Edit</button></td></tr>
+          <tr><td>Sara Hussain</td><td>Delivery Staff</td><td>0345-6789012</td><td>₨18,000</td><td>Both</td><td><span class="badge badge-gold">Leave</span></td><td><button class="btn btn-sm btn-edit">Edit</button></td></tr>
+          <tr><td>Omar Farooq</td><td>Assistant Baker</td><td>0312-3456789</td><td>₨25,000</td><td>Evening</td><td><span class="badge badge-green">Active</span></td><td><button class="btn btn-sm btn-edit">Edit</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== CUSTOMERS ===== -->
+  <div class="page" id="page-customers">
+    <div class="topbar">
+      <div class="page-title">Our <span>Customers</span> 💌</div>
+      <button class="btn btn-primary" onclick="openModal('customerModal')">+ Add Customer</button>
+    </div>
+    <div class="card">
+      <div class="card-title">💌 Customer List</div>
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Phone</th><th>Email</th><th>Total Orders</th><th>Total Spent</th><th>Last Visit</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Sara Khan</td><td>0301-1111111</td><td>sara@email.com</td><td>23</td><td>₨58,400</td><td>Today</td></tr>
+          <tr><td>Ali Hassan</td><td>0302-2222222</td><td>ali@email.com</td><td>18</td><td>₨42,300</td><td>Today</td></tr>
+          <tr><td>Fatima Rehman</td><td>0303-3333333</td><td>fatima@email.com</td><td>31</td><td>₨76,900</td><td>Yesterday</td></tr>
+          <tr><td>Omar Sheikh</td><td>0304-4444444</td><td>omar@email.com</td><td>12</td><td>₨28,500</td><td>2 days ago</td></tr>
+          <tr><td>Ayesha Mir</td><td>0305-5555555</td><td>ayesha@email.com</td><td>8</td><td>₨19,200</td><td>1 week ago</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== REPORTS ===== -->
+  <div class="page" id="page-reports">
+    <div class="topbar">
+      <div class="page-title">Sales <span>Reports</span> 📈</div>
+      <button class="btn btn-primary" onclick="showAlert('📊 Report exported successfully!')">Export Report</button>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">📅</div>
+        <div class="stat-value">₨47,850</div>
+        <div class="stat-label">Today</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📆</div>
+        <div class="stat-value">₨2,83,400</div>
+        <div class="stat-label">This Week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🗓️</div>
+        <div class="stat-value">₨11,42,800</div>
+        <div class="stat-label">This Month</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🎯</div>
+        <div class="stat-value">₨1.2 Cr</div>
+        <div class="stat-label">This Year</div>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">📊 Monthly Breakdown</div>
+        <div class="chart-bar-wrap">
+          <div class="bar-col">
+            <div class="bar-val">₨8.2L</div>
+            <div class="bar" style="height:65%; background: linear-gradient(180deg,#d4a44c,#c4845a);"></div>
+            <div class="bar-label">Jan</div>
+          </div>
+          <div class="bar-col">
+            <div class="bar-val">₨7.8L</div>
+            <div class="bar" style="height:60%; background: linear-gradient(180deg,#d4a44c,#c4845a);"></div>
+            <div class="bar-label">Feb</div>
+          </div>
+          <div class="bar-col">
+            <div class="bar-val">₨9.1L</div>
+            <div class="bar" style="height:72%; background: linear-gradient(180deg,#d4a44c,#c4845a);"></div>
+            <div class="bar-label">Mar</div>
+          </div>
+          <div class="bar-col">
+            <div class="bar-val">₨11.4L</div>
+            <div class="bar" style="height:90%; background: linear-gradient(180deg,#2c1810,#7b3f2a);"></div>
+            <div class="bar-label">Apr</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">🏷️ Category Revenue</div>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>🎂 Cakes</span><span>42% — ₨4.7L</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:42%"></div></div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>🥐 Pastries</span><span>28% — ₨3.1L</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:28%"></div></div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>🍞 Breads</span><span>18% — ₨2.0L</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:18%"></div></div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>🧁 Cupcakes</span><span>12% — ₨1.3L</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:12%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SETTINGS ===== -->
+  <div class="page" id="page-settings">
+    <div class="topbar">
+      <div class="page-title">System <span>Settings</span> ⚙️</div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">🏪 Bakery Information</div>
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>Bakery Name</label>
+            <input type="text" value="Sweet Crumbs Bakery">
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="text" value="021-12345678">
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" value="info@sweetcrumbs.pk">
+          </div>
+          <div class="form-group full">
+            <label>Address</label>
+            <textarea>Main Boulevard, Gulberg III, Lahore, Pakistan</textarea>
+          </div>
+          <div class="form-group">
+            <label>Opening Time</label>
+            <input type="time" value="07:00">
+          </div>
+          <div class="form-group">
+            <label>Closing Time</label>
+            <input type="time" value="22:00">
+          </div>
+        </div>
+        <div style="margin-top:20px; text-align:right">
+          <button class="btn btn-primary" onclick="showAlert('✅ Settings saved successfully!')">Save Changes</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">🔔 Notifications</div>
+        <div style="display:flex; flex-direction:column; gap:16px">
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #f0e8df">
+            <div><strong style="font-size:14px">Low Stock Alerts</strong><br><span style="font-size:12px;color:#888">Alert when item falls below minimum</span></div>
+            <label style="cursor:pointer"><input type="checkbox" checked> ON</label>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #f0e8df">
+            <div><strong style="font-size:14px">New Order Alerts</strong><br><span style="font-size:12px;color:#888">Notify for every new order</span></div>
+            <label style="cursor:pointer"><input type="checkbox" checked> ON</label>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #f0e8df">
+            <div><strong style="font-size:14px">Daily Sales Summary</strong><br><span style="font-size:12px;color:#888">End of day report via email</span></div>
+            <label style="cursor:pointer"><input type="checkbox"> ON</label>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0">
+            <div><strong style="font-size:14px">Employee Attendance</strong><br><span style="font-size:12px;color:#888">Track daily check-in/out</span></div>
+            <label style="cursor:pointer"><input type="checkbox" checked> ON</label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ===== MODALS ===== -->
+
+<!-- ORDER MODAL -->
+<div class="modal-overlay" id="orderModal">
+  <div class="modal">
+    <div class="modal-title">🛒 New Order</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Customer Name</label>
+        <input type="text" id="o-customer" placeholder="Enter customer name">
+      </div>
+      <div class="form-group">
+        <label>Phone</label>
+        <input type="text" id="o-phone" placeholder="0300-0000000">
+      </div>
+      <div class="form-group">
+        <label>Item</label>
+        <select id="o-item">
+          <option value="">-- Select Item --</option>
+          <option value="Chocolate Truffle Cake — ₨1,800">Chocolate Truffle Cake — ₨1,800</option>
+          <option value="Butter Croissant — ₨280">Butter Croissant — ₨280</option>
+          <option value="Red Velvet Cupcake — ₨220">Red Velvet Cupcake — ₨220</option>
+          <option value="Sourdough Bread — ₨350">Sourdough Bread — ₨350</option>
+          <option value="Black Forest Cake — ₨2,100">Black Forest Cake — ₨2,100</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Quantity</label>
+        <input type="number" id="o-qty" value="1" min="1">
+      </div>
+      <div class="form-group full">
+        <label>Special Instructions</label>
+        <textarea id="o-note" placeholder="Any special requests..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" style="background:#eee;color:#666" onclick="closeModal('orderModal')">Cancel</button>
+      <button class="btn btn-gold" onclick="addOrder()">Place Order</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-overlay" id="productModal">
+  <div class="modal">
+    <div class="modal-title">🍰 Add New Product</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Product Name</label>
+        <input type="text" id="p-name" placeholder="e.g. Mango Cheesecake">
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select id="p-cat">
+          <option>Cakes</option>
+          <option>Pastries</option>
+          <option>Breads</option>
+          <option>Cupcakes</option>
+          <option>Cookies</option>
+          <option>Beverages</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Price (₨)</label>
+        <input type="number" id="p-price" placeholder="1500">
+      </div>
+      <div class="form-group">
+        <label>Stock (Daily Qty)</label>
+        <input type="number" id="p-stock" placeholder="20">
+      </div>
+      <div class="form-group full">
+        <label>Description</label>
+        <textarea id="p-desc" placeholder="Describe the product..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" style="background:#eee;color:#666" onclick="closeModal('productModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addProduct()">Add Product</button>
+    </div>
+  </div>
+</div>
+
+<!-- EMPLOYEE MODAL -->
+<div class="modal-overlay" id="employeeModal">
+  <div class="modal">
+    <div class="modal-title">👤 Add Employee</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="e-name" placeholder="Employee name">
+      </div>
+      <div class="form-group">
+        <label>Role</label>
+        <select id="e-role">
+          <option>Baker</option>
+          <option>Pastry Chef</option>
+          <option>Cashier</option>
+          <option>Delivery Staff</option>
+          <option>Manager</option>
+          <option>Cleaner</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Phone</label>
+        <input type="text" id="e-phone" placeholder="0300-0000000">
+      </div>
+      <div class="form-group">
+        <label>Salary (₨)</label>
+        <input type="number" id="e-salary" placeholder="25000">
+      </div>
+      <div class="form-group full">
+        <label>Shift</label>
+        <select id="e-shift">
+          <option>Morning (7am - 3pm)</option>
+          <option>Evening (3pm - 11pm)</option>
+          <option>Both Shifts</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" style="background:#eee;color:#666" onclick="closeModal('employeeModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addEmployee()">Add Employee</button>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTOMER MODAL -->
+<div class="modal-overlay" id="customerModal">
+  <div class="modal">
+    <div class="modal-title">💌 Add Customer</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="c-name" placeholder="Customer name">
+      </div>
+      <div class="form-group">
+        <label>Phone</label>
+        <input type="text" id="c-phone" placeholder="0300-0000000">
+      </div>
+      <div class="form-group full">
+        <label>Email</label>
+        <input type="email" id="c-email" placeholder="customer@email.com">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" style="background:#eee;color:#666" onclick="closeModal('customerModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addCustomer()">Add Customer</button>
+    </div>
+  </div>
+</div>
+
+<!-- INVENTORY MODAL -->
+<div class="modal-overlay" id="inventoryModal">
+  <div class="modal">
+    <div class="modal-title">📦 Add Inventory Item</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Item Name</label>
+        <input type="text" placeholder="e.g. Almond Flour">
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select>
+          <option>Base</option>
+          <option>Sweetener</option>
+          <option>Fat</option>
+          <option>Dairy</option>
+          <option>Flavoring</option>
+          <option>Leavening</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Current Stock</label>
+        <input type="number" placeholder="10">
+      </div>
+      <div class="form-group">
+        <label>Unit</label>
+        <select>
+          <option>kg</option>
+          <option>g</option>
+          <option>L</option>
+          <option>ml</option>
+          <option>pcs</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Minimum Level</label>
+        <input type="number" placeholder="2">
+      </div>
+      <div class="form-group">
+        <label>Cost per Unit (₨)</label>
+        <input type="number" placeholder="250">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" style="background:#eee;color:#666" onclick="closeModal('inventoryModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="showAlert('✅ Item added to inventory!'); closeModal('inventoryModal')">Add Item</button>
+    </div>
+  </div>
+</div>
+
+<!-- ALERT TOAST -->
+<div class="alert" id="toast"></div>
+
+<script>
+// ===== DATA =====
+let products = [
+  { name: "Chocolate Truffle Cake", cat: "Cakes", price: "₨1,800", stock: 8, emoji: "🎂" },
+  { name: "Butter Croissant", cat: "Pastries", price: "₨280", stock: 45, emoji: "🥐" },
+  { name: "Red Velvet Cupcake", cat: "Cupcakes", price: "₨220", stock: 30, emoji: "🧁" },
+  { name: "Sourdough Bread", cat: "Breads", price: "₨350", stock: 15, emoji: "🍞" },
+  { name: "Black Forest Cake", cat: "Cakes", price: "₨2,100", stock: 5, emoji: "🍰" },
+  { name: "Mango Cheesecake", cat: "Cakes", price: "₨2,400", stock: 6, emoji: "🍮" },
+  { name: "Cinnamon Roll", cat: "Pastries", price: "₨320", stock: 22, emoji: "🌀" },
+  { name: "Banana Bread", cat: "Breads", price: "₨420", stock: 12, emoji: "🍌" },
+  { name: "Macaron Box (6)", cat: "Pastries", price: "₨850", stock: 18, emoji: "🫐" },
+];
+
+let orders = [
+  { id: "#1143", customer: "Sara Khan", items: "Chocolate Cake x2", amount: "₨3,600", date: "Today 10:32", status: "Pending" },
+  { id: "#1142", customer: "Ali Hassan", items: "Sourdough x2, Croissant x4", amount: "₨1,820", date: "Today 09:15", status: "Delivered" },
+  { id: "#1141", customer: "Fatima R.", items: "Red Velvet Cupcake x8", amount: "₨1,760", date: "Today 08:40", status: "Baking" },
+  { id: "#1140", customer: "Omar Sheikh", items: "Black Forest Cake x2", amount: "₨4,200", date: "Yesterday", status: "Delivered" },
+  { id: "#1139", customer: "Ayesha Mir", items: "Butter Croissant x3", amount: "₨840", date: "Yesterday", status: "Cancelled" },
+];
+
+// ===== NAVIGATION =====
+function showPage(page, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  el.classList.add('active');
+
+  if (page === 'products') renderProducts();
+  if (page === 'orders') renderOrders();
+}
+
+// ===== PRODUCTS =====
+function renderProducts() {
+  const grid = document.getElementById('product-grid');
+  grid.innerHTML = products.map(p => `
+    <div class="product-card">
+      <div class="product-img">${p.emoji}</div>
+      <div class="product-info">
+        <div class="product-name">${p.name}</div>
+        <div class="product-cat">${p.cat} • ${p.stock} in stock</div>
+        <div class="product-footer">
+          <div class="product-price">${p.price}</div>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-sm btn-edit">Edit</button>
+            <button class="btn btn-sm btn-danger" onclick="event.stopPropagation()">Del</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addProduct() {
+  const name = document.getElementById('p-name').value;
+  const cat = document.getElementById('p-cat').value;
+  const price = document.getElementById('p-price').value;
+  const stock = document.getElementById('p-stock').value;
+  if (!name || !price) { showAlert('⚠️ Please fill required fields!'); return; }
+
+  const emojis = { Cakes:'🎂', Pastries:'🥐', Breads:'🍞', Cupcakes:'🧁', Cookies:'🍪', Beverages:'☕' };
+  products.unshift({ name, cat, price: '₨' + parseInt(price).toLocaleString(), stock: parseInt(stock) || 0, emoji: emojis[cat] || '🍽️' });
+  closeModal('productModal');
+  renderProducts();
+  showAlert('✅ Product "' + name + '" added!');
+  document.getElementById('p-name').value = '';
+  document.getElementById('p-price').value = '';
+  document.getElementById('p-stock').value = '';
+  document.getElementById('p-desc').value = '';
+}
+
+// ===== ORDERS =====
+function renderOrders() {
+  const tbody = document.getElementById('orders-table');
+  const statusClass = { Pending: 'badge-blue', Delivered: 'badge-green', Baking: 'badge-gold', Cancelled: 'badge-red' };
+  tbody.innerHTML = orders.map(o => `
+    <tr>
+      <td><strong>${o.id}</strong></td>
+      <td>${o.customer}</td>
+      <td>${o.items}</td>
+      <td><strong>${o.amount}</strong></td>
+      <td>${o.date}</td>
+      <td><span class="badge ${statusClass[o.status]}">${o.status}</span></td>
+      <td>
+        <button class="btn btn-sm btn-edit">View</button>
+        <button class="btn btn-sm btn-danger" style="margin-left:4px">Cancel</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function addOrder() {
+  const customer = document.getElementById('o-customer').value;
+  const item = document.getElementById('o-item').value;
+  const qty = document.getElementById('o-qty').value;
+  if (!customer || !item) { showAlert('⚠️ Please fill all fields!'); return; }
+
+  const newId = '#' + (1144 + orders.length);
+  orders.unshift({ id: newId, customer, items: item.split('—')[0].trim() + ' x' + qty, amount: '—', date: 'Just now', status: 'Pending' });
+  closeModal('orderModal');
+  showAlert('✅ Order ' + newId + ' placed for ' + customer + '!');
+  document.getElementById('o-customer').value = '';
+  document.getElementById('o-phone').value = '';
+  document.getElementById('o-item').value = '';
+  document.getElementById('o-qty').value = '1';
+  document.getElementById('o-note').value = '';
+}
+
+// ===== EMPLOYEES =====
+function addEmployee() {
+  const name = document.getElementById('e-name').value;
+  const role = document.getElementById('e-role').value;
+  if (!name) { showAlert('⚠️ Please enter employee name!'); return; }
+  closeModal('employeeModal');
+  showAlert('✅ Employee "' + name + '" added as ' + role + '!');
+  document.getElementById('e-name').value = '';
+}
+
+// ===== CUSTOMERS =====
+function addCustomer() {
+  const name = document.getElementById('c-name').value;
+  if (!name) { showAlert('⚠️ Please enter customer name!'); return; }
+  closeModal('customerModal');
+  showAlert('✅ Customer "' + name + '" added!');
+  document.getElementById('c-name').value = '';
+}
+
+// ===== MODALS =====
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('open');
+  });
+});
+
+// ===== ALERT =====
+function showAlert(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ===== DATE =====
+function updateDate() {
+  const now = new Date();
+  const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+  document.getElementById('current-date').textContent = now.toLocaleDateString('en-PK', options);
+}
+
+updateDate();
+renderProducts();
+renderOrders();
+</script>
+</body>
+</html>

@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Aurexa AI - Think Smarter, Create Faster</title>
+<style>
+  :root{
+    --bg1:#f3f6ff;
+    --bg2:#fdf2ff;
+    --sky:#3b82f6;
+    --turquoise:#06b6d4;
+    --purple:#a855f7;
+    --pink:#ec4899;
+    --orange:#f97316;
+    --green:#10b981;
+    --violet:#8b5cf6;
+    --cyan:#0ea5e9;
+    --gold:#f59e0b;
+    --redorange:#ef4444;
+    --text:#1e1b2e;
+    --muted:#6b7280;
+    --glass:rgba(255,255,255,0.55);
+    --glass-border:rgba(255,255,255,0.8);
+    --shadow:0 8px 32px rgba(100,80,200,0.12);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',-apple-system,'Noto Nastaliq Urdu',Tahoma,sans-serif;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 10% 10%, rgba(59,130,246,0.18), transparent 40%),
+      radial-gradient(circle at 90% 20%, rgba(236,72,153,0.18), transparent 40%),
+      radial-gradient(circle at 30% 90%, rgba(6,182,212,0.18), transparent 40%),
+      radial-gradient(circle at 90% 90%, rgba(168,85,247,0.18), transparent 40%),
+      linear-gradient(135deg, var(--bg1), var(--bg2));
+    color:var(--text);
+    overflow-x:hidden;
+  }
+  /* ===== Top bar ===== */
+  .topbar{
+    position:sticky; top:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 22px;
+    backdrop-filter:blur(18px);
+    background:rgba(255,255,255,0.6);
+    border-bottom:1px solid var(--glass-border);
+  }
+  .brand{display:flex; align-items:center; gap:10px; font-weight:800; font-size:22px;}
+  .brand-icon{
+    width:38px;height:38px;border-radius:14px;
+    background:linear-gradient(135deg,var(--sky),var(--purple),var(--pink));
+    display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;
+    box-shadow:0 6px 18px rgba(139,92,246,0.4);
+  }
+  .brand-text{background:linear-gradient(135deg,var(--sky),var(--purple),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .lang-toggle{
+    display:flex; gap:6px; align-items:center; background:var(--glass); border:1px solid var(--glass-border);
+    border-radius:999px; padding:4px; box-shadow:var(--shadow);
+  }
+  .lang-toggle button{
+    border:none; background:transparent; padding:7px 14px; border-radius:999px; cursor:pointer;
+    font-weight:600; font-size:13px; color:var(--muted); transition:.25s;
+  }
+  .lang-toggle button.active{background:linear-gradient(135deg,var(--sky),var(--purple)); color:#fff; box-shadow:0 4px 12px rgba(139,92,246,0.35);}
+  .topbar-right{display:flex; gap:10px; align-items:center;}
+  .user-chip{
+    display:flex; align-items:center; gap:8px; background:var(--glass); border:1px solid var(--glass-border);
+    padding:6px 14px; border-radius:999px; font-size:13px; font-weight:600; box-shadow:var(--shadow); cursor:pointer;
+  }
+  .avatar-mini{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--turquoise),var(--purple));display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;}
+
+  /* ===== Buttons ===== */
+  .btn{
+    border:none; cursor:pointer; border-radius:16px; padding:13px 26px; font-weight:700; font-size:15px;
+    transition:.25s cubic-bezier(.4,0,.2,1); display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn:hover{transform:translateY(-2px) scale(1.02);}
+  .btn:active{transform:translateY(0) scale(0.98);}
+  .btn-primary{
+    background:linear-gradient(135deg,var(--sky),var(--purple),var(--pink));
+    color:#fff; box-shadow:0 8px 24px rgba(168,85,247,0.35);
+  }
+  .btn-primary:hover{box-shadow:0 12px 32px rgba(168,85,247,0.45);}
+  .btn-ghost{background:var(--glass); border:1px solid var(--glass-border); color:var(--text); box-shadow:var(--shadow);}
+  .btn-block{width:100%; justify-content:center;}
+
+  /* ===== Layout ===== */
+  .app{display:none;}
+  .app.active{display:block;}
+  .container{max-width:1200px; margin:0 auto; padding:30px 22px 60px;}
+
+  /* ===== Auth screens ===== */
+  .auth-wrap{
+    min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;
+  }
+  .auth-card{
+    display:flex; max-width:920px; width:100%; border-radius:28px; overflow:hidden;
+    background:var(--glass); backdrop-filter:blur(22px); border:1px solid var(--glass-border);
+    box-shadow:0 20px 60px rgba(120,90,220,0.18);
+  }
+  .auth-illustration{
+    flex:1; padding:46px; display:flex; flex-direction:column; justify-content:center; gap:18px;
+    background:linear-gradient(160deg,var(--sky),var(--purple) 50%,var(--pink));
+    color:#fff; position:relative; overflow:hidden;
+  }
+  .auth-illustration::before, .auth-illustration::after{
+    content:''; position:absolute; border-radius:50%; background:rgba(255,255,255,0.18);
+  }
+  .auth-illustration::before{width:220px;height:220px; top:-60px; right:-60px;}
+  .auth-illustration::after{width:160px;height:160px; bottom:-40px; left:-40px; background:rgba(255,255,255,0.12);}
+  .auth-illustration h2{font-size:30px; font-weight:800; position:relative; z-index:1;}
+  .auth-illustration p{font-size:15px; opacity:.92; position:relative; z-index:1; line-height:1.6;}
+  .floaty-icons{display:flex; gap:14px; margin-top:10px; position:relative; z-index:1; flex-wrap:wrap;}
+  .floaty-icons span{
+    width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,0.22);
+    display:flex;align-items:center;justify-content:center;font-size:24px;
+    animation:floaty 3.5s ease-in-out infinite;
+  }
+  .floaty-icons span:nth-child(2){animation-delay:.4s;}
+  .floaty-icons span:nth-child(3){animation-delay:.8s;}
+  .floaty-icons span:nth-child(4){animation-delay:1.2s;}
+  @keyframes floaty{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+  .auth-form{flex:1; padding:46px; display:flex; flex-direction:column; gap:14px;}
+  .auth-form h1{font-size:28px; font-weight:800; margin-bottom:4px;}
+  .auth-form p.sub{color:var(--muted); font-size:14px; margin-bottom:10px;}
+  .field{display:flex; flex-direction:column; gap:6px;}
+  .field label{font-size:13px; font-weight:700; color:var(--text);}
+  .field input{
+    padding:13px 16px; border-radius:14px; border:1.5px solid rgba(150,140,200,0.25);
+    background:rgba(255,255,255,0.7); font-size:14px; outline:none; transition:.2s;
+  }
+  .field input:focus{border-color:var(--purple); box-shadow:0 0 0 3px rgba(168,85,247,0.15);}
+  .auth-switch{font-size:13px; color:var(--muted); text-align:center; margin-top:6px;}
+  .auth-switch a{color:var(--purple); font-weight:700; cursor:pointer; text-decoration:none;}
+  .auth-error{color:var(--redorange); font-size:13px; font-weight:600; display:none;}
+
+  /* ===== Sidebar Nav (in-app) ===== */
+  .shell{display:flex; min-height:100vh;}
+  .sidebar{
+    width:230px; flex-shrink:0; padding:24px 16px; display:flex; flex-direction:column; gap:6px;
+    background:rgba(255,255,255,0.5); backdrop-filter:blur(18px); border-right:1px solid var(--glass-border);
+    position:sticky; top:0; height:100vh; overflow-y:auto;
+  }
+  .nav-item{
+    display:flex; align-items:center; gap:12px; padding:11px 14px; border-radius:14px; cursor:pointer;
+    font-size:14px; font-weight:600; color:var(--text); transition:.2s; border:1px solid transparent;
+  }
+  .nav-item:hover{background:rgba(255,255,255,0.7); transform:translateX(3px);}
+  .nav-item.active{background:rgba(255,255,255,0.85); border-color:var(--glass-border); box-shadow:var(--shadow);}
+  .nav-icon{
+    width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;flex-shrink:0;
+  }
+  .main-content{flex:1; min-width:0;}
+
+  /* ===== Page header ===== */
+  .page-header{margin-bottom:24px;}
+  .page-header h1{font-size:26px; font-weight:800; margin-bottom:4px;}
+  .page-header p{color:var(--muted); font-size:14px;}
+
+  /* ===== Feature grid (home) ===== */
+  .hero{
+    border-radius:28px; padding:40px; margin-bottom:30px; position:relative; overflow:hidden;
+    background:linear-gradient(135deg, rgba(59,130,246,0.15), rgba(168,85,247,0.15), rgba(236,72,153,0.15));
+    border:1px solid var(--glass-border);
+  }
+  .hero h1{font-size:34px; font-weight:800; margin-bottom:8px; background:linear-gradient(135deg,var(--sky),var(--purple),var(--pink)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .hero p{font-size:15px; color:var(--muted); max-width:520px; line-height:1.6;}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:18px;}
+  .feature-card{
+    background:var(--glass); border:1px solid var(--glass-border); border-radius:22px; padding:22px;
+    cursor:pointer; transition:.3s cubic-bezier(.4,0,.2,1); box-shadow:var(--shadow); backdrop-filter:blur(14px);
+    display:flex; flex-direction:column; gap:12px; position:relative; overflow:hidden;
+  }
+  .feature-card:hover{transform:translateY(-6px); box-shadow:0 16px 40px rgba(120,90,220,0.22);}
+  .feature-icon{
+    width:54px;height:54px;border-radius:18px; display:flex; align-items:center; justify-content:center;
+    font-size:26px; color:#fff; box-shadow:0 8px 20px rgba(0,0,0,0.12);
+  }
+  .feature-card h3{font-size:16px; font-weight:800;}
+  .feature-card p{font-size:13px; color:var(--muted); line-height:1.5;}
+
+  /* feature colors */
+  .ic-chat{background:linear-gradient(135deg,#3b82f6,#2563eb);}
+  .ic-voice{background:linear-gradient(135deg,#06b6d4,#0ea5e9);}
+  .ic-image{background:linear-gradient(135deg,#a855f7,#ec4899);}
+  .ic-pdf{background:linear-gradient(135deg,#f97316,#fb923c);}
+  .ic-notes{background:linear-gradient(135deg,#10b981,#34d399);}
+  .ic-ppt{background:linear-gradient(135deg,#8b5cf6,#a78bfa);}
+  .ic-code{background:linear-gradient(135deg,#0ea5e9,#22d3ee);}
+  .ic-assign{background:linear-gradient(135deg,#f59e0b,#fbbf24);}
+  .ic-exam{background:linear-gradient(135deg,#ef4444,#f97316);}
+
+  /* ===== Tool pages shared ===== */
+  .panel{
+    background:var(--glass); border:1px solid var(--glass-border); border-radius:24px; padding:24px;
+    box-shadow:var(--shadow); backdrop-filter:blur(16px); margin-bottom:20px;
+  }
+  textarea, select{
+    width:100%; padding:14px 16px; border-radius:14px; border:1.5px solid rgba(150,140,200,0.25);
+    background:rgba(255,255,255,0.75); font-size:14px; outline:none; resize:vertical; font-family:inherit; transition:.2s;
+  }
+  textarea:focus, select:focus{border-color:var(--purple); box-shadow:0 0 0 3px rgba(168,85,247,0.15);}
+  .row{display:flex; gap:12px; flex-wrap:wrap; align-items:center;}
+
+  /* chat */
+  .chat-box{
+    height:430px; overflow-y:auto; display:flex; flex-direction:column; gap:14px; padding:8px; margin-bottom:14px;
+  }
+  .msg{max-width:78%; padding:13px 18px; border-radius:18px; font-size:14px; line-height:1.6; white-space:pre-wrap;}
+  .msg.user{align-self:flex-end; background:linear-gradient(135deg,var(--sky),var(--purple)); color:#fff; border-radius:18px 18px 4px 18px;}
+  .msg.bot{align-self:flex-start; background:rgba(255,255,255,0.85); border:1px solid var(--glass-border); border-radius:18px 18px 18px 4px;}
+  .typing{align-self:flex-start; display:flex; gap:5px; padding:14px 18px; background:rgba(255,255,255,0.85); border-radius:18px; border:1px solid var(--glass-border);}
+  .typing span{width:8px;height:8px;border-radius:50%;background:var(--purple); animation:bounce 1.2s infinite;}
+  .typing span:nth-child(2){animation-delay:.2s;} .typing span:nth-child(3){animation-delay:.4s;}
+  @keyframes bounce{0%,80%,100%{transform:scale(0.6); opacity:.5;}40%{transform:scale(1); opacity:1;}}
+
+  .icon-btn{
+    width:50px;height:50px;border-radius:16px; display:flex; align-items:center; justify-content:center;
+    border:none; cursor:pointer; font-size:20px; transition:.2s; flex-shrink:0;
+  }
+  .icon-btn:hover{transform:scale(1.08);}
+  .icon-btn.mic{background:linear-gradient(135deg,var(--turquoise),var(--sky)); color:#fff;}
+  .icon-btn.mic.recording{animation:pulse 1s infinite; background:linear-gradient(135deg,var(--redorange),var(--orange));}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0.5);}50%{box-shadow:0 0 0 10px rgba(239,68,68,0);}}
+  .icon-btn.send{background:linear-gradient(135deg,var(--sky),var(--purple)); color:#fff;}
+
+  /* image gen */
+  .img-preview{
+    width:100%; min-height:340px; border-radius:20px; background:linear-gradient(135deg,rgba(168,85,247,0.08),rgba(236,72,153,0.08));
+    border:2px dashed rgba(168,85,247,0.3); display:flex; align-items:center; justify-content:center; flex-direction:column; gap:10px;
+    color:var(--muted); font-size:14px; text-align:center; padding:20px;
+  }
+  .img-preview img{max-width:100%; border-radius:16px; box-shadow:var(--shadow);}
+
+  /* gallery / cards list */
+  .card-list{display:flex; flex-direction:column; gap:12px;}
+  .item-card{
+    background:rgba(255,255,255,0.7); border:1px solid var(--glass-border); border-radius:16px; padding:16px;
+    display:flex; justify-content:space-between; align-items:flex-start; gap:12px; box-shadow:var(--shadow);
+  }
+  .item-card h4{font-size:14px; margin-bottom:4px;}
+  .item-card p{font-size:12px; color:var(--muted);}
+  .badge{font-size:11px; font-weight:700; padding:3px 10px; border-radius:999px; color:#fff; flex-shrink:0;}
+
+  /* upload zone */
+  .upload-zone{
+    border:2px dashed rgba(249,115,22,0.35); border-radius:20px; padding:40px; text-align:center;
+    background:rgba(249,115,22,0.05); cursor:pointer; transition:.2s;
+  }
+  .upload-zone:hover{background:rgba(249,115,22,0.1); border-color:var(--orange);}
+  .upload-zone .uz-icon{font-size:42px; margin-bottom:10px;}
+
+  /* result box */
+  .result-box{
+    background:rgba(255,255,255,0.75); border:1px solid var(--glass-border); border-radius:18px; padding:20px;
+    font-size:14px; line-height:1.7; white-space:pre-wrap; margin-top:14px; max-height:480px; overflow-y:auto;
+  }
+
+  /* loaders */
+  .loader{display:flex; align-items:center; gap:10px; color:var(--muted); font-size:14px; margin-top:10px;}
+  .spinner{width:20px;height:20px;border-radius:50%;border:3px solid rgba(168,85,247,0.2); border-top-color:var(--purple); animation:spin 0.8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* pricing */
+  .price-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:20px;}
+  .price-card{
+    background:var(--glass); border:1px solid var(--glass-border); border-radius:24px; padding:28px; box-shadow:var(--shadow);
+    text-align:center; position:relative; transition:.3s;
+  }
+  .price-card.featured{border:2px solid var(--purple); transform:scale(1.03); box-shadow:0 16px 40px rgba(168,85,247,0.25);}
+  .price-card h3{font-size:18px; font-weight:800; margin-bottom:6px;}
+  .price-card .price{font-size:32px; font-weight:800; margin:14px 0; background:linear-gradient(135deg,var(--sky),var(--purple)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .price-card ul{list-style:none; text-align:left; margin:18px 0; font-size:13px; color:var(--muted); display:flex; flex-direction:column; gap:8px;}
+  .price-card ul li::before{content:'✓ '; color:var(--green); font-weight:800;}
+  .featured-tag{position:absolute; top:-12px; right:20px; background:linear-gradient(135deg,var(--gold),var(--orange)); color:#fff; font-size:11px; font-weight:800; padding:4px 12px; border-radius:999px;}
+
+  /* mobile */
+  .hamburger{display:none; font-size:22px; background:none; border:none; cursor:pointer; color:var(--text);}
+  @media(max-width:880px){
+    .auth-card{flex-direction:column;}
+    .shell{flex-direction:column;}
+    .sidebar{
+      width:100%; height:auto; position:fixed; top:62px; left:0; right:0; z-index:40; flex-direction:row;
+      overflow-x:auto; padding:10px 12px; transform:translateY(-110%); transition:.3s; box-shadow:var(--shadow);
+    }
+    .sidebar.open{transform:translateY(0);}
+    .nav-item{flex-direction:column; gap:4px; font-size:11px; padding:8px 12px; white-space:nowrap;}
+    .hamburger{display:block;}
+    .container{padding:18px 14px 50px;}
+    .feature-card{padding:18px;}
+    .hero{padding:26px;}
+    .hero h1{font-size:24px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= AUTH: LOGIN ================= -->
+<div class="app active" id="loginApp">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-illustration">
+        <div class="brand-icon" style="background:rgba(255,255,255,0.25); width:54px;height:54px;font-size:26px;">✨</div>
+        <h2 id="loginIllTitle">Aurexa AI</h2>
+        <p id="loginIllText">Think Smarter, Create Faster. Apka all-in-one AI partner — chat, voice, images, PDFs, notes, presentations aur exam prep, sab ek hi jagah.</p>
+        <div class="floaty-icons">
+          <span>💬</span><span>🎙️</span><span>🎨</span><span>📄</span><span>📊</span>
+        </div>
+      </div>
+      <div class="auth-form">
+        <h1 data-t="login_title">Welcome Back</h1>
+        <p class="sub" data-t="login_sub">Login to continue to Aurexa AI</p>
+        <div class="field">
+          <label data-t="email">Email</label>
+          <input type="email" id="loginEmail" placeholder="you@example.com">
+        </div>
+        <div class="field">
+          <label data-t="password">Password</label>
+          <input type="password" id="loginPassword" placeholder="••••••••">
+        </div>
+        <div class="auth-error" id="loginError" data-t="login_err">Please enter email & password.</div>
+        <button class="btn btn-primary btn-block" onclick="doLogin()" data-t="login_btn">Login</button>
+        <div class="auth-switch">
+          <span data-t="no_account">Don't have an account?</span> <a onclick="showApp('signupApp')" data-t="signup_link">Sign up</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= AUTH: SIGNUP ================= -->
+<div class="app" id="signupApp">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-illustration" style="background:linear-gradient(160deg,var(--turquoise),var(--purple) 50%,var(--gold));">
+        <div class="brand-icon" style="background:rgba(255,255,255,0.25); width:54px;height:54px;font-size:26px;">🚀</div>
+        <h2 data-t="signup_ill_title">Join Aurexa AI</h2>
+        <p data-t="signup_ill_text">Banaiye apna free account aur enjoy keren AI Chat, Voice Assistant, Image Generator, PDF Summarizer aur bohat kuch — bilkul mufle, abhi.</p>
+        <div class="floaty-icons">
+          <span>📝</span><span>💻</span><span>🎓</span><span>🖼️</span>
+        </div>
+      </div>
+      <div class="auth-form">
+        <h1 data-t="signup_title">Create Account</h1>
+        <p class="sub" data-t="signup_sub">Start your smart journey with Aurexa AI</p>
+        <div class="field">
+          <label data-t="full_name">Full Name</label>
+          <input type="text" id="signupName" placeholder="Your name">
+        </div>
+        <div class="field">
+          <label data-t="email">Email</label>
+          <input type="email" id="signupEmail" placeholder="you@example.com">
+        </div>
+        <div class="field">
+          <label data-t="password">Password</label>
+          <input type="password" id="signupPassword" placeholder="••••••••">
+        </div>
+        <div class="auth-error" id="signupError" data-t="signup_err">Please fill all fields.</div>
+        <button class="btn btn-primary btn-block" onclick="doSignup()" data-t="signup_btn">Create Account</button>
+        <div class="auth-switch">
+          <span data-t="have_account">Already have an account?</span> <a onclick="showApp('loginApp')" data-t="login_link">Login</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MAIN APP ================= -->
+<div class="app" id="mainApp">
+  <div class="topbar">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <button class="hamburger" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+      <div class="brand"><div class="brand-icon">✨</div><span class="brand-text">Aurexa AI</span></div>
+    </div>
+    <div class="topbar-right">
+      <div class="lang-toggle">
+        <button id="langEN" class="active" onclick="setLang('en')">EN</button>
+        <button id="langUR" onclick="setLang('ur')">اردو</button>
+      </div>
+      <div class="user-chip" onclick="logout()">
+        <div class="avatar-mini" id="avatarLetter">U</div>
+        <span id="userNameLabel">User</span>
+        <span style="font-size:11px; opacity:.6;" data-t="logout">Logout</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="shell">
+    <div class="sidebar" id="sidebar">
+      <div class="nav-item active" data-page="home" onclick="goPage('home')">
+        <div class="nav-icon" style="background:linear-gradient(135deg,var(--sky),var(--purple));">🏠</div>
+        <span data-t="nav_home">Home</span>
+      </div>
+      <div class="nav-item" data-page="chat" onclick="goPage('chat')">
+        <div class="nav-icon ic-chat">💬</div>
+        <span data-t="nav_chat">AI Chat Assistant</span>
+      </div>
+      <div class="nav-item" data-page="voice" onclick="goPage('voice')">
+        <div class="nav-icon ic-voice">🎙️</div>
+        <span data-t="nav_voice">Voice Chat</span>
+      </div>
+      <div class="nav-item" data-page="image" onclick="goPage('image')">
+        <div class="nav-icon ic-image">🎨</div>
+        <span data-t="nav_image">AI Image Generator</span>
+      </div>
+      <div class="nav-item" data-page="pdf" onclick="goPage('pdf')">
+        <div class="nav-icon ic-pdf">📄</div>
+        <span data-t="nav_pdf">PDF Summarizer</span>
+      </div>
+      <div class="nav-item" data-page="notes" onclick="goPage('notes')">
+        <div class="nav-icon ic-notes">📝</div>
+        <span data-t="nav_notes">Notes Maker</span>
+      </div>
+      <div class="nav-item" data-page="ppt" onclick="goPage('ppt')">
+        <div class="nav-icon ic-ppt">📊</div>
+        <span data-t="nav_ppt">Presentation Generator</span>
+      </div>
+      <div class="nav-item" data-page="code" onclick="goPage('code')">
+        <div class="nav-icon ic-code">💻</div>
+        <span data-t="nav_code">Coding Helper</span>
+      </div>
+      <div class="nav-item" data-page="assign" onclick="goPage('assign')">
+        <div class="nav-icon ic-assign">📚</div>
+        <span data-t="nav_assign">Assignment Helper</span>
+      </div>
+      <div class="nav-item" data-page="exam" onclick="goPage('exam')">
+        <div class="nav-icon ic-exam">🎯</div>
+        <span data-t="nav_exam">Exam Preparation</span>
+      </div>
+      <div class="nav-item" data-page="pricing" onclick="goPage('pricing')">
+        <div class="nav-icon" style="background:linear-gradient(135deg,var(--gold),var(--orange));">💎</div>
+        <span data-t="nav_pricing">Pricing</span>
+      </div>
+    </div>
+
+    <div class="main-content">
+      <div class="container">
+
+        <!-- HOME -->
+        <div class="page" id="page-home">
+          <div class="hero">
+            <h1 data-t="hero_title">Think Smarter, Create Faster</h1>
+            <p data-t="hero_sub">Aurexa AI ek all-in-one AI platform hai jo students, professionals aur content creators ki daily needs ko ek hi jagah par smart aur beautiful interface ke saath pura karta hai.</p>
+          </div>
+          <div class="grid">
+            <div class="feature-card" onclick="goPage('chat')">
+              <div class="feature-icon ic-chat">💬</div>
+              <h3 data-t="f_chat_title">AI Chat Assistant</h3>
+              <p data-t="f_chat_desc">Urdu aur English mein smart conversation, ideas, answers aur help.</p>
+            </div>
+            <div class="feature-card" onclick="goPage('voice')">
+              <div class="feature-icon ic-voice">🎙️</div>
+              <h3 data-t="f_voice_title">Voice Chat</h3>
+              <p data-t="f_voice_desc">Bolkar baat karein, AI bolkar jawab de — voice input & output.</p>
+            </div>
+            <div class="feature-card" onclick="goPage('image')">
+              <div class="feature-icon ic-image">🎨</div>
+              <h3 data-t="f_image_title">AI Image Generator</h3>
+              <p data-t="f_image_desc">Apne ideas se stunning AI images create karein seconds mein.</p>
+            </div>
+            <div class="feature-card" onclick="goPage('pdf')">
+              <div class="feature-icon ic-pdf">📄</div>
+              <h3 data-t="f_pdf_title">PDF Summarizer</h3>
+              <p data-t="f_pdf_desc">PDF upload karein, instant summary aur key points hasil karein.</p>
+            </div>
+            <div class="feature-card" onclick="goPage('notes')">
+              <div class="feature-icon ic-notes">📝</div>
+              <h3 data-t="f_notes_title">Notes Maker</h3>
+              <p data-t="f_notes_desc">Kisi bhi topic par organized, easy-to-revise notes generate karein.</p>
+            </div>
+            <div class="feature-card" onclick="goPage('ppt')">
+              <div class="feature-icon ic-ppt">📊</div>
+              <h3 data-t="f_ppt_title">Presentation Generator</h3>
+              <p data-t="f_ppt_desc">Topic dein, AI poori presentation outline bana dega.</p>
+            </div>
+            <div class="feature-card" onclick="goPage('code')">
+              <div class="feature-icon ic-code">💻</div>
+              <h3 data-t="f_code_title">Coding Helper</h3>
+              <p data-t="f_code_desc">Code likhwayein, debug karein ya concepts samjhein.</p>
+            </div>
+            <div class="feature-card" onclick="goPage('assign')">
+              <div class="feature-icon ic-assign">📚</div>
+              <h3 data-t="f_assign_title">Assignment Helper</h3>
+              <p data-t="f_assign_desc">Assignments aur essays mein madad, structured aur clear.</p>
+            </div>
+            <div class="feature-card" onclick="goPage('exam')">
+              <div class="feature-icon ic-exam">🎯</div>
+              <h3 data-t="f_exam_title">Exam Preparation</h3>
+              <p data-t="f_exam_desc">MCQs, important questions aur quick revision plans.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- CHAT -->
+        <div class="page" id="page-chat" style="display:none;">
+          <div class="page-header">
+            <h1 data-t="chat_h1">AI Chat Assistant</h1>
+            <p data-t="chat_p">Urdu ya English mein kuch bhi puchein.</p>
+          </div>
+          <div class="panel">
+            <div class="chat-box" id="chatBox"></div>
+            <div class="row">
+              <textarea id="chatInput" rows="1" placeholder="Apna sawal yahan likhein... / Type your question..." style="flex:1;"></textarea>
+              <button class="icon-btn mic" id="chatMic" onclick="toggleMic('chatInput','chatMic')" title="Voice input">🎤</button>
+              <button class="icon-btn send" onclick="sendChat()" title="Send">➤</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- VOICE -->
+        <div class="page" id="page-voice" style="display:none;">
+          <div class="page-header">
+            <h1 data-t="voice_h1">Voice Chat</h1>
+            <p data-t="voice_p">Mic dabayein, boliye, aur AI ka jawab sunein.</p>
+          </div>
+          <div class="panel" style="text-align:center;">
+            <div style="display:flex; justify-content:center; margin:20px 0;">
+              <button class="icon-btn mic" id="voiceMicBtn" style="width:90px;height:90px;font-size:36px;" onclick="toggleVoiceChat()">🎙️</button>
+            </div>
+            <p id="voiceStatus" style="color:var(--muted); font-size:14px; margin-bottom:14px;" data-t="voice_status">Tap the mic to start speaking</p>
+            <div class="chat-box" id="voiceBox" style="height:300px; text-align:left;"></div>
+            <div class="row">
+              <label style="font-size:13px; color:var(--muted); display:flex; align-items:center; gap:8px;">
+                <input type="checkbox" id="autoSpeak" checked> <span data-t="auto_speak">Auto-speak replies</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- IMAGE -->
+        <div class="page" id="page-image" style="display:none;">
+          <div class="page-header">
+            <h1 data-t="image_h1">AI Image Generator</h1>
+            <p data-t="image_p">Apni image describe karein — AI ek detailed visual concept aur prompt banayega.</p>
+          </div>
+          <div class="panel">
+            <div class="field" style="margin-bottom:12px;">
+              <label data-t="image_label">Describe your image</label>
+              <textarea id="imagePrompt" rows="3" placeholder="e.g. A futuristic city floating in clouds at sunset, vibrant colors..."></textarea>
+            </div>
+            <div class="row">
+              <select id="imageStyle" style="max-width:220px;">
+                <option value="realistic">Realistic</option>
+                <option value="3D render">3D Render</option>
+                <option value="anime">Anime</option>
+                <option value="fantasy art">Fantasy Art</option>
+                <option value="watercolor">Watercolor</option>
+                <option value="cyberpunk">Cyberpunk</option>
+              </select>
+              <button class="btn btn-primary" onclick="generateImage()" data-t="image_btn">Generate</button>
+            </div>
+            <div id="imageLoader" style="display:none;" class="loader"><div class="spinner"></div><span data-t="generating">Generating...</span></div>
+            <div class="img-preview" id="imagePreview" style="margin-top:16px;">
+              <div style="font-size:42px;">🖼️</div>
+              <span data-t="image_placeholder">Your AI-crafted image concept & prompt will appear here</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- PDF -->
+        <div class="page" id="page-pdf" style="display:none;">
+          <div class="page-header">
+            <h1 data-t="pdf_h1">PDF Summarizer</h1>
+            <p data-t="pdf_p">PDF/text content paste karein aur instant summary hasil karein.</p>
+          </div>
+          <div class="panel">
+            <div class="upload-zone" onclick="document.getElementById('pdfFile').click()">
+              <div class="uz-icon">📄</div>
+              <div data-t="pdf_upload">Click to upload a PDF or text file</div>
+              <div id="pdfFileName" style="font-size:12px; color:var(--muted); margin-top:6px;"></div>
+            </div>
+            <input type="file" id="pdfFile" accept=".pdf,.txt" style="display:none;" onchange="handlePdfUpload(event)">
+            <div class="field" style="margin-top:14px;">
+              <label data-t="pdf_or">Or paste your text directly</label>
+              <textarea id="pdfText" rows="6" placeholder="Paste content here..."></textarea>
+            </div>
+            <div class="row" style="margin-top:10px;">
+              <select id="pdfLength" style="max-width:200px;">
+                <option value="short">Short Summary</option>
+                <option value="detailed">Detailed Summary</option>
+                <option value="bullets">Key Points (Bullets)</option>
+              </select>
+              <button class="btn btn-primary" onclick="summarizePdf()" data-t="pdf_btn">Summarize</button>
+            </div>
+            <div id="pdfLoader" style="display:none;" class="loader"><div class="spinner"></div><span data-t="processing">Processing...</span></div>
+            <div class="result-box" id="pdfResult" style="display:none;"></div>
+          </div>
+        </div>
+
+        <!-- NOTES -->
+        <div class="page" id="page-notes" style="display:none;">
+          <div class="page-header">
+            <h1 data-t="notes_h1">Notes Maker</h1>
+            <p data-t="notes_p">Kisi bhi topic ka naam dein, organized notes pa jayein.</p>
+          </div>
+          <div class="panel">
+            <div class="field" style="margin-bottom:12px;">
+              <label data-t="notes_label">Topic</label>
+              <textarea id="notesTopic" rows="2" placeholder="e.g. Photosynthesis, Newton's Laws, Pakistan's History..."></textarea>
+            </div>
+            <div class="row">
+              <select id="notesLang" style="max-width:200px;">
+                <option value="English">English</option>
+                <option value="Urdu">اردو (Urdu)</option>
+                <option value="Mix">Mix (Urdu+English)</option>
+              </select>
+              <button class="btn btn-primary" onclick="generateNotes()" data-t="notes_btn">Generate Notes</button>
+            </div>
+            <div id="notesLoader" style="display:none;" class="loader"><div class="spinner"></div><span data-t="generating">Generating...</span></div>
+            <div class="result-box" id="notesResult" style="display:none;"></div>
+          </div>
+        </div>
+
+        <!-- PPT -->
+        <div class="page" id="page-ppt" style="display:none;">
+          <div class="page-header">
+            <h1 data-t="ppt_h1">Presentation Generator</h1>
+            <p data-t="ppt_p">Topic dein aur slide-by-slide outline hasil karein.</p>
+          </div>
+          <div class="panel">
+            <div class="field" style="margin-bottom:12px;">
+              <label data-t="ppt_label">Presentation Topic</label>
+              <textarea id="pptTopic" rows="2" placeholder="e.g. Climate Change, Marketing Strategy 2026..."></textarea>
+            </div>
+            <div class="row">
+              <select id="pptSlides" style="max-width:160px;">
+                <option value="5">5 Slides</option>
+                <option value="8" selected>8 Slides</option>
+                <option value="10">10 Slides</option>
+                <option value="15">15 Slides</option>
+              </select>
+              <button class="btn btn-primary" onclick="generatePpt()" data-t="ppt_btn">Generate Outline</button>
+            </div>
+            <div id="pptLoader" style="display:none;" class="loader"><div class="spinner"></div><span data-t="generating">Generating...</span></div>
+            <div class="result-box" id="pptResult" style="display:none;"></div>
+          </div>
+        </div>
+
+        <!-- CODE -->
+        <div class="page" id="page-code" style="display:none;">
+          <div class="page-header">
+            <h1 data-t="code_h1">Coding Helper</h1>
+            <p data-t="code_p">Code likhwayein, debug karein ya concept samjhein.</p>
+          </div>
+          <div class="panel">
+            <div class="field" style="margin-bottom:12px;">
+              <label data-t="code_label">Your coding question or code</label>
+              <textarea id="codeInput" rows="6" placeholder="e.g. Write a Python function to reverse a string, or paste code with an error..."></textarea>
+            </div>
+            <div class="row">
+              <select id="codeLang" style="max-width:180px;">
+                <option>Python</option><option>JavaScript</option><option>Java</option><option>C++</option><option>HTML/CSS</option><option>Other</option>
+              </select>
+              <button class="btn btn-primary" onclick="codeHelp()" data-t="code_btn">Get Help</button>
+            </div>
+            <div id="codeLoader" style="display:none;" class="loader"><div class="spinner"></div><span data-t="thinking">Thinking...</span></div>
+            <div class="result-box" id="codeResult" style="display:none;"></div>
+          </div>
+        </div>
+
+        <!-- ASSIGNMENT -->
+        <div class="page" id="page-assign" style="display:none;">
+          <div class="page-header">
+            <h1 data-t="assign_h1">Assignment Helper</h1>
+            <p data-t="assign_p">Apni assignment ka topic ya question describe karein.</p>
+          </div>
+          <div class="panel">
+            <div class="field" style="margin-bottom:12px;">
+              <label data-t="assign_label">Assignment topic / question</label>
+              <textarea id="assignInput" rows="5" placeholder="e.g. Write an essay on Climate Change effects, 500 words..."></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="assignHelp()" data-t="assign_btn">Help Me Write</button>
+            <div id="assignLoader" style="display:none;" class="loader"><div class="spinner"></div><span data-t="generating">Generating...</span></div>
+            <div class="result-box" id="assignResult" style="display:none;"></div>
+          </div>
+        </div>
+
+        <!-- EXAM -->
+        <div class="page" id="page-exam" style="display:none;">
+          <div class="page-header">
+            <h1 data-t="exam_h1">Exam Preparation Mode</h1>
+            <p data-t="exam_p">Subject/topic dein, practice questions aur revision plan pa jayein.</p>
+          </div>
+          <div class="panel">
+            <div class="field" style="margin-bottom:12px;">
+              <label data-t="exam_label">Subject / Topic</label>
+              <textarea id="examTopic" rows="2" placeholder="e.g. Chemistry - Periodic Table, Computer Science - OOP..."></textarea>
+            </div>
+            <div class="row">
+              <select id="examType" style="max-width:220px;">
+                <option value="mcqs">MCQs with Answers</option>
+                <option value="qa">Important Q&A</option>
+                <option value="plan">Revision Plan</option>
+              </select>
+              <button class="btn btn-primary" onclick="examPrep()" data-t="exam_btn">Generate</button>
+            </div>
+            <div id="examLoader" style="display:none;" class="loader"><div class="spinner"></div><span data-t="generating">Generating...</span></div>
+            <div class="result-box" id="examResult" style="display:none;"></div>
+          </div>
+        </div>
+
+        <!-- PRICING -->
+        <div class="page" id="page-pricing" style="display:none;">
+          <div class="page-header">
+            <h1 data-t="pricing_h1">Pricing</h1>
+            <p data-t="pricing_p">Choose the plan that fits your needs.</p>
+          </div>
+          <div class="price-grid">
+            <div class="price-card">
+              <h3 data-t="plan_free">Free</h3>
+              <div class="price">$0</div>
+              <ul>
+                <li data-t="pf1">AI Chat (limited)</li>
+                <li data-t="pf2">Notes Maker</li>
+                <li data-t="pf3">Basic PDF Summaries</li>
+                <li data-t="pf4">5 Images / month</li>
+              </ul>
+              <button class="btn btn-ghost btn-block" data-t="current_plan">Current Plan</button>
+            </div>
+            <div class="price-card featured">
+              <div class="featured-tag" data-t="popular">Most Popular</div>
+              <h3 data-t="plan_pro">Pro</h3>
+              <div class="price">$9.99<span style="font-size:13px; color:var(--muted);">/mo</span></div>
+              <ul>
+                <li data-t="pp1">Unlimited AI Chat & Voice</li>
+                <li data-t="pp2">Unlimited Notes & Presentations</li>
+                <li data-t="pp3">Advanced PDF Summarizer</li>
+                <li data-t="pp4">100 Images / month</li>
+                <li data-t="pp5">Priority support</li>
+              </ul>
+              <button class="btn btn-primary btn-block" data-t="upgrade">Upgrade Now</button>
+            </div>
+            <div class="price-card">
+              <h3 data-t="plan_team">Team</h3>
+              <div class="price">$24.99<span style="font-size:13px; color:var(--muted);">/mo</span></div>
+              <ul>
+                <li data-t="pt1">Everything in Pro</li>
+                <li data-t="pt2">5 Team Members</li>
+                <li data-t="pt3">Shared Workspace</li>
+                <li data-t="pt4">Unlimited Images</li>
+              </ul>
+              <button class="btn btn-ghost btn-block" data-t="contact_sales">Contact Sales</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= TRANSLATIONS ================= */
+const translations = {
+  en: {
+    login_title:"Welcome Back", login_sub:"Login to continue to Aurexa AI", email:"Email", password:"Password",
+    login_btn:"Login", no_account:"Don't have an account?", signup_link:"Sign up",
+    login_err:"Please enter email & password.",
+    loginIllTitle:"Aurexa AI", loginIllText:"Think Smarter, Create Faster. Your all-in-one AI partner — chat, voice, images, PDFs, notes, presentations and exam prep, all in one place.",
+    signup_ill_title:"Join Aurexa AI", signup_ill_text:"Create your free account and enjoy AI Chat, Voice Assistant, Image Generator, PDF Summarizer and much more — completely free, right now.",
+    signup_title:"Create Account", signup_sub:"Start your smart journey with Aurexa AI", full_name:"Full Name",
+    signup_btn:"Create Account", have_account:"Already have an account?", login_link:"Login",
+    signup_err:"Please fill all fields.",
+    logout:"Logout",
+    nav_home:"Home", nav_chat:"AI Chat Assistant", nav_voice:"Voice Chat", nav_image:"AI Image Generator",
+    nav_pdf:"PDF Summarizer", nav_notes:"Notes Maker", nav_ppt:"Presentation Generator", nav_code:"Coding Helper",
+    nav_assign:"Assignment Helper", nav_exam:"Exam Preparation", nav_pricing:"Pricing",
+    hero_title:"Think Smarter, Create Faster",
+    hero_sub:"Aurexa AI is an all-in-one AI platform that fulfills the daily needs of students, professionals and content creators in one beautiful place.",
+    f_chat_title:"AI Chat Assistant", f_chat_desc:"Smart conversation, ideas, answers and help in Urdu & English.",
+    f_voice_title:"Voice Chat", f_voice_desc:"Talk and listen — full voice input & output support.",
+    f_image_title:"AI Image Generator", f_image_desc:"Turn your ideas into stunning AI image concepts in seconds.",
+    f_pdf_title:"PDF Summarizer", f_pdf_desc:"Upload a PDF and get an instant summary with key points.",
+    f_notes_title:"Notes Maker", f_notes_desc:"Generate organized, easy-to-revise notes on any topic.",
+    f_ppt_title:"Presentation Generator", f_ppt_desc:"Give a topic, get a complete slide-by-slide outline.",
+    f_code_title:"Coding Helper", f_code_desc:"Write code, debug, or understand concepts.",
+    f_assign_title:"Assignment Helper", f_assign_desc:"Get help writing structured, clear assignments & essays.",
+    f_exam_title:"Exam Preparation", f_exam_desc:"MCQs, important questions and quick revision plans.",
+    chat_h1:"AI Chat Assistant", chat_p:"Ask anything in Urdu or English.",
+    voice_h1:"Voice Chat", voice_p:"Tap the mic, speak, and listen to AI's reply.",
+    voice_status:"Tap the mic to start speaking", auto_speak:"Auto-speak replies",
+    image_h1:"AI Image Generator", image_p:"Describe your image — AI will craft a detailed visual concept and prompt.",
+    image_label:"Describe your image", image_btn:"Generate", generating:"Generating...",
+    image_placeholder:"Your AI-crafted image concept & prompt will appear here",
+    pdf_h1:"PDF Summarizer", pdf_p:"Upload or paste content to get an instant summary.",
+    pdf_upload:"Click to upload a PDF or text file", pdf_or:"Or paste your text directly",
+    pdf_btn:"Summarize", processing:"Processing...",
+    notes_h1:"Notes Maker", notes_p:"Give any topic and get organized notes.",
+    notes_label:"Topic", notes_btn:"Generate Notes",
+    ppt_h1:"Presentation Generator", ppt_p:"Give a topic and get a slide-by-slide outline.",
+    ppt_label:"Presentation Topic", ppt_btn:"Generate Outline",
+    code_h1:"Coding Helper", code_p:"Get code written, debugged, or explained.",
+    code_label:"Your coding question or code", code_btn:"Get Help", thinking:"Thinking...",
+    assign_h1:"Assignment Helper", assign_p:"Describe your assignment topic or question.",
+    assign_label:"Assignment topic / question", assign_btn:"Help Me Write",
+    exam_h1:"Exam Preparation Mode", exam_p:"Give a subject/topic to get practice questions and a revision plan.",
+    exam_label:"Subject / Topic", exam_btn:"Generate",
+    pricing_h1:"Pricing", pricing_p:"Choose the plan that fits your needs.",
+    plan_free:"Free", plan_pro:"Pro", plan_team:"Team",
+    pf1:"AI Chat (limited)", pf2:"Notes Maker", pf3:"Basic PDF Summaries", pf4:"5 Images / month",
+    pp1:"Unlimited AI Chat & Voice", pp2:"Unlimited Notes & Presentations", pp3:"Advanced PDF Summarizer", pp4:"100 Images / month", pp5:"Priority support",
+    pt1:"Everything in Pro", pt2:"5 Team Members", pt3:"Shared Workspace", pt4:"Unlimited Images",
+    current_plan:"Current Plan", upgrade:"Upgrade Now", contact_sales:"Contact Sales", popular:"Most Popular"
+  },
+  ur: {
+    login_title:"خوش آمدید", login_sub:"Aurexa AI جاری رکھنے کے لیے لاگ ان کریں", email:"ای میل", password:"پاس ورڈ",
+    login_btn:"لاگ ان", no_account:"اکاؤنٹ نہیں ہے؟", signup_link:"سائن اپ کریں",
+    login_err:"براہ کرم ای میل اور پاس ورڈ درج کریں۔",
+    loginIllTitle:"Aurexa AI", loginIllText:"Think Smarter, Create Faster۔ آپ کا آل ان ون AI پارٹنر — چیٹ، وائس، تصاویر، PDFs، نوٹس، پریزنٹیشنز اور امتحان کی تیاری، سب ایک ہی جگہ۔",
+    signup_ill_title:"Aurexa AI میں شامل ہوں", signup_ill_text:"اپنا مفت اکاؤنٹ بنائیں اور AI چیٹ، وائس اسسٹنٹ، امیج جنریٹر، PDF سمری اور بہت کچھ مفت استعمال کریں۔",
+    signup_title:"اکاؤنٹ بنائیں", signup_sub:"Aurexa AI کے ساتھ اپنا سفر شروع کریں", full_name:"پورا نام",
+    signup_btn:"اکاؤنٹ بنائیں", have_account:"پہلے سے اکاؤنٹ ہے؟", login_link:"لاگ ان",
+    signup_err:"براہ کرم تمام خانے پُر کریں۔",
+    logout:"لاگ آؤٹ",
+    nav_home:"ہوم", nav_chat:"اے آئی چیٹ اسسٹنٹ", nav_voice:"وائس چیٹ", nav_image:"اے آئی امیج جنریٹر",
+    nav_pdf:"پی ڈی ایف سمری", nav_notes:"نوٹس میکر", nav_ppt:"پریزنٹیشن جنریٹر", nav_code:"کوڈنگ ہیلپر",
+    nav_assign:"اسائنمنٹ ہیلپر", nav_exam:"امتحان کی تیاری", nav_pricing:"قیمتیں",
+    hero_title:"زیادہ سمارٹ سوچیں، تیزی سے بنائیں",
+    hero_sub:"Aurexa AI ایک آل ان ون اے آئی پلیٹ فارم ہے جو طلباء، پروفیشنلز اور کانٹینٹ کری ایٹرز کی روزمرہ ضروریات ایک ہی خوبصورت جگہ پر پوری کرتا ہے۔",
+    f_chat_title:"اے آئی چیٹ اسسٹنٹ", f_chat_desc:"اردو اور انگریزی میں سمارٹ گفتگو، آئیڈیاز اور مدد۔",
+    f_voice_title:"وائس چیٹ", f_voice_desc:"بولیں اور سنیں — مکمل وائس ان پٹ اور آؤٹ پٹ۔",
+    f_image_title:"اے آئی امیج جنریٹر", f_image_desc:"اپنے آئیڈیاز کو شاندار اے آئی امیج کانسیپٹ میں بدلیں۔",
+    f_pdf_title:"پی ڈی ایف سمری", f_pdf_desc:"پی ڈی ایف اپلوڈ کریں اور فوری خلاصہ حاصل کریں۔",
+    f_notes_title:"نوٹس میکر", f_notes_desc:"کسی بھی موضوع پر منظم نوٹس بنائیں۔",
+    f_ppt_title:"پریزنٹیشن جنریٹر", f_ppt_desc:"موضوع دیں، مکمل سلائیڈ آؤٹ لائن حاصل کریں۔",
+    f_code_title:"کوڈنگ ہیلپر", f_code_desc:"کوڈ لکھیں، ڈیبگ کریں یا تصورات سمجھیں۔",
+    f_assign_title:"اسائنمنٹ ہیلپر", f_assign_desc:"اسائنمنٹس اور مضامین لکھنے میں مدد۔",
+    f_exam_title:"امتحان کی تیاری", f_exam_desc:"MCQs، اہم سوالات اور ریوژن پلانز۔",
+    chat_h1:"اے آئی چیٹ اسسٹنٹ", chat_p:"اردو یا انگریزی میں کچھ بھی پوچھیں۔",
+    voice_h1:"وائس چیٹ", voice_p:"مائیک دبائیں، بولیں، اور اے آئی کا جواب سنیں۔",
+    voice_status:"بولنے کے لیے مائیک پر ٹیپ کریں", auto_speak:"جواب خودکار بولیں",
+    image_h1:"اے آئی امیج جنریٹر", image_p:"اپنی تصویر بیان کریں — اے آئی تفصیلی کانسیپٹ اور پرامپٹ بنائے گا۔",
+    image_label:"اپنی تصویر بیان کریں", image_btn:"بنائیں", generating:"تیار ہو رہا ہے...",
+    image_placeholder:"آپ کا اے آئی امیج کانسیپٹ اور پرامپٹ یہاں ظاہر ہوگا",
+    pdf_h1:"پی ڈی ایف سمری", pdf_p:"اپلوڈ کریں یا کانٹینٹ پیسٹ کریں اور فوری خلاصہ حاصل کریں۔",
+    pdf_upload:"پی ڈی ایف یا ٹیکسٹ فائل اپلوڈ کرنے کے لیے کلک کریں", pdf_or:"یا اپنا متن یہاں پیسٹ کریں",
+    pdf_btn:"خلاصہ بنائیں", processing:"پروسیسنگ...",
+    notes_h1:"نوٹس میکر", notes_p:"کوئی بھی موضوع دیں اور منظم نوٹس حاصل کریں۔",
+    notes_label:"موضوع", notes_btn:"نوٹس بنائیں",
+    ppt_h1:"پریزنٹیشن جنریٹر", ppt_p:"موضوع دیں اور سلائیڈ بہ سلائیڈ آؤٹ لائن حاصل کریں۔",
+    ppt_label:"پریزنٹیشن کا موضوع", ppt_btn:"آؤٹ لائن بنائیں",
+    code_h1:"کوڈنگ ہیلپر", code_p:"کوڈ لکھوائیں، ڈیبگ کریں یا سمجھیں۔",
+    code_label:"آپ کا کوڈنگ سوال یا کوڈ", code_btn:"مدد حاصل کریں", thinking:"سوچ رہا ہے...",
+    assign_h1:"اسائنمنٹ ہیلپر", assign_p:"اپنی اسائنمنٹ کا موضوع یا سوال بیان کریں۔",
+    assign_label:"اسائنمنٹ کا موضوع / سوال", assign_btn:"لکھنے میں مدد کریں",
+    exam_h1:"امتحان کی تیاری موڈ", exam_p:"موضوع دیں اور پریکٹس سوالات اور ریوژن پلان حاصل کریں۔",
+    exam_label:"مضمون / موضوع", exam_btn:"بنائیں",
+    pricing_h1:"قیمتیں", pricing_p:"اپنی ضرورت کے مطابق پلان منتخب کریں۔",
+    plan_free:"فری", plan_pro:"پرو", plan_team:"ٹیم",
+    pf1:"اے آئی چیٹ (محدود)", pf2:"نوٹس میکر", pf3:"بنیادی پی ڈی ایف خلاصے", pf4:"5 تصاویر / ماہانہ",
+    pp1:"لامحدود اے آئی چیٹ اور وائس", pp2:"لامحدود نوٹس اور پریزنٹیشنز", pp3:"ایڈوانس پی ڈی ایف سمری", pp4:"100 تصاویر / ماہانہ", pp5:"ترجیحی سپورٹ",
+    pt1:"پرو کی تمام سہولیات", pt2:"5 ٹیم ممبرز", pt3:"شیئرڈ ورک اسپیس", pt4:"لامحدود تصاویر",
+    current_plan:"موجودہ پلان", upgrade:"اپ گریڈ کریں", contact_sales:"سیلز سے رابطہ کریں", popular:"مقبول ترین"
+  }
+};
+let currentLang = 'en';
+
+function setLang(lang){
+  currentLang = lang;
+  document.getElementById('langEN').classList.toggle('active', lang==='en');
+  document.getElementById('langUR').classList.toggle('active', lang==='ur');
+  document.body.style.direction = lang==='ur' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-t]').forEach(el=>{
+    const key = el.getAttribute('data-t');
+    if(translations[lang][key]) el.textContent = translations[lang][key];
+  });
+}
+
+/* ================= AUTH ================= */
+function showApp(id){
+  document.querySelectorAll('.app').forEach(a=>a.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function doLogin(){
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPassword').value.trim();
+  const err = document.getElementById('loginError');
+  if(!email || !pass){ err.style.display='block'; return; }
+  err.style.display='none';
+  const name = email.split('@')[0];
+  enterApp(name);
+}
+
+function doSignup(){
+  const name = document.getElementById('signupName').value.trim();
+  const email = document.getElementById('signupEmail').value.trim();
+  const pass = document.getElementById('signupPassword').value.trim();
+  const err = document.getElementById('signupError');
+  if(!name || !email || !pass){ err.style.display='block'; return; }
+  err.style.display='none';
+  enterApp(name);
+}
+
+function enterApp(name){
+  document.getElementById('userNameLabel').textContent = name;
+  document.getElementById('avatarLetter').textContent = name.charAt(0).toUpperCase();
+  showApp('mainApp');
+}
+
+function logout(){
+  if(confirm(currentLang==='ur' ? 'کیا آپ لاگ آؤٹ کرنا چاہتے ہیں؟' : 'Logout?')){
+    showApp('loginApp');
+  }
+}
+
+/* ================= NAVIGATION ================= */
+function goPage(page){
+  document.querySelectorAll('.page').forEach(p=>p.style.display='none');
+  document.getElementById('page-'+page).style.display='block';
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelector(`.nav-item[data-page="${page}"]`).classList.add('active');
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+/* ================= AI API HELPER ================= */
+async function callClaude(systemPrompt, userPrompt){
+  try{
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: [{ role: "user", content: userPrompt }]
+      })
+    });
+    const data = await response.json();
+    if(data.content && data.content[0] && data.content[0].text){
+      return data.content[0].text;
+    }
+    return "Sorry, no response received. / معذرت، کوئی جواب موصول نہیں ہوا۔";
+  }catch(e){
+    return "Error connecting to AI. Please try again. / اے آئی سے رابطے میں خرابی، دوبارہ کوشش کریں۔";
+  }
+}
+
+/* ================= CHAT ================= */
+function appendMsg(boxId, text, who){
+  const box = document.getElementById(boxId);
+  const div = document.createElement('div');
+  div.className = 'msg ' + who;
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  return div;
+}
+function appendTyping(boxId){
+  const box = document.getElementById(boxId);
+  const div = document.createElement('div');
+  div.className = 'typing';
+  div.id = boxId+'-typing';
+  div.innerHTML = '<span></span><span></span><span></span>';
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+function removeTyping(boxId){
+  const t = document.getElementById(boxId+'-typing');
+  if(t) t.remove();
+}
+
+async function sendChat(){
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if(!text) return;
+  appendMsg('chatBox', text, 'user');
+  input.value='';
+  appendTyping('chatBox');
+  const reply = await callClaude(
+    "You are Aurexa AI, a friendly bilingual (Urdu and English) AI assistant. Reply in the same language/style the user used (Urdu, English, or Roman Urdu). Be helpful, clear and concise.",
+    text
+  );
+  removeTyping('chatBox');
+  appendMsg('chatBox', reply, 'bot');
+}
+document.addEventListener('DOMContentLoaded', ()=>{
+  const chatInput = document.getElementById('chatInput');
+  if(chatInput){
+    chatInput.addEventListener('keydown', e=>{
+      if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendChat(); }
+    });
+  }
+});
+
+/* ================= VOICE INPUT (mic for textareas) ================= */
+let recognition;
+if('webkitSpeechRecognition' in window || 'SpeechRecognition' in window){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SR();
+  recognition.continuous = false;
+  recognition.interimResults = false;
+}
+let activeRecField = null;
+function toggleMic(fieldId, btnId){
+  if(!recognition){ alert('Speech recognition not supported in this browser.'); return; }
+  const btn = document.getElementById(btnId);
+  if(activeRecField === fieldId){
+    recognition.stop();
+    return;
+  }
+  activeRecField = fieldId;
+  recognition.lang = currentLang==='ur' ? 'ur-PK' : 'en-US';
+  btn.classList.add('recording');
+  recognition.onresult = (e)=>{
+    const text = e.results[0][0].transcript;
+    const field = document.getElementById(fieldId);
+    field.value += (field.value ? ' ' : '') + text;
+  };
+  recognition.onend = ()=>{
+    btn.classList.remove('recording');
+    activeRecField = null;
+  };
+  recognition.start();
+}
+
+/* ================= VOICE CHAT ================= */
+let voiceListening = false;
+function toggleVoiceChat(){
+  if(!recognition){ alert('Speech recognition not supported in this browser.'); return; }
+  const btn = document.getElementById('voiceMicBtn');
+  const status = document.getElementById('voiceStatus');
+  if(voiceListening){
+    recognition.stop();
+    return;
+  }
+  voiceListening = true;
+  btn.classList.add('recording');
+  status.textContent = currentLang==='ur' ? 'سن رہا ہے...' : 'Listening...';
+  recognition.lang = currentLang==='ur' ? 'ur-PK' : 'en-US';
+  recognition.onresult = async (e)=>{
+    const text = e.results[0][0].transcript;
+    appendMsg('voiceBox', text, 'user');
+    status.textContent = currentLang==='ur' ? 'سوچ رہا ہے...' : 'Thinking...';
+    appendTyping('voiceBox');
+    const reply = await callClaude(
+      "You are Aurexa AI's voice assistant. Reply conversationally in the same language the user used (Urdu or English). Keep responses concise and natural for speech.",
+      text
+    );
+    removeTyping('voiceBox');
+    appendMsg('voiceBox', reply, 'bot');
+    if(document.getElementById('autoSpeak').checked){
+      speak(reply);
+    }
+    status.textContent = currentLang==='ur' ? 'بولنے کے لیے مائیک پر ٹیپ کریں' : 'Tap the mic to start speaking';
+  };
+  recognition.onend = ()=>{
+    voiceListening = false;
+    btn.classList.remove('recording');
+  };
+  recognition.onerror = ()=>{
+    voiceListening = false;
+    btn.classList.remove('recording');
+    status.textContent = currentLang==='ur' ? 'بولنے کے لیے مائیک پر ٹیپ کریں' : 'Tap the mic to start speaking';
+  };
+  recognition.start();
+}
+function speak(text){
+  if(!('speechSynthesis' in window)) return;
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = currentLang==='ur' ? 'ur-PK' : 'en-US';
+  speechSynthesis.cancel();
+  speechSynthesis.speak(utter);
+}
+
+/* ================= IMAGE GENERATOR ================= */
+async function generateImage(){
+  const prompt = document.getElementById('imagePrompt').value.trim();
+  const style = document.getElementById('imageStyle').value;
+  if(!prompt){ alert(currentLang==='ur'?'براہ کرم تصویر بیان کریں':'Please describe your image'); return; }
+  const loader = document.getElementById('imageLoader');
+  const preview = document.getElementById('imagePreview');
+  loader.style.display='flex';
+  preview.innerHTML = '';
+  const result = await callClaude(
+    `You are an AI image concept generator. The user wants an image in "${style}" style. Create: 1) A vivid, detailed visual description of the scene (2-3 sentences). 2) An optimized image generation prompt (one paragraph) they could use with any AI image tool. Format clearly with headings "Concept:" and "Prompt:". Respond in the same language as the user's input where natural, but keep the prompt itself in English for best results.`,
+    prompt
+  );
+  loader.style.display='none';
+  preview.innerHTML = `<div style="text-align:left; padding:10px; font-size:14px; line-height:1.7; white-space:pre-wrap;">${result.replace(/</g,'&lt;')}</div>`;
+}
+
+/* ================= PDF SUMMARIZER ================= */
+let pdfContent = '';
+function handlePdfUpload(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  document.getElementById('pdfFileName').textContent = file.name;
+  if(file.type === 'text/plain'){
+    const reader = new FileReader();
+    reader.onload = ev=>{ pdfContent = ev.target.result; };
+    reader.readAsText(file);
+  }else{
+    pdfContent = '';
+    document.getElementById('pdfFileName').textContent = file.name + (currentLang==='ur' ? ' (متن باکس میں مواد پیسٹ کریں)' : ' (please paste text content in the box below for PDF files)');
+  }
+}
+async function summarizePdf(){
+  const text = document.getElementById('pdfText').value.trim() || pdfContent.trim();
+  const length = document.getElementById('pdfLength').value;
+  if(!text){ alert(currentLang==='ur'?'براہ کرم متن فراہم کریں':'Please provide text content'); return; }
+  const loader = document.getElementById('pdfLoader');
+  const result = document.getElementById('pdfResult');
+  loader.style.display='flex'; result.style.display='none';
+  let lengthInstruction = length==='short' ? 'a short summary (3-4 sentences)' : length==='detailed' ? 'a detailed summary covering all major points' : 'key points as a clear bulleted list';
+  const reply = await callClaude(
+    `You are a document summarizer. Summarize the given text as ${lengthInstruction}. Respond in the same language as the input text (Urdu or English).`,
+    text.slice(0, 8000)
+  );
+  loader.style.display='none';
+  result.style.display='block';
+  result.textContent = reply;
+}
+
+/* ================= NOTES MAKER ================= */
+async function generateNotes(){
+  const topic = document.getElementById('notesTopic').value.trim();
+  const lang = document.getElementById('notesLang').value;
+  if(!topic){ alert(currentLang==='ur'?'براہ کرم موضوع درج کریں':'Please enter a topic'); return; }
+  const loader = document.getElementById('notesLoader');
+  const result = document.getElementById('notesResult');
+  loader.style.display='flex'; result.style.display='none';
+  const reply = await callClaude(
+    `You are a study notes generator. Create well-organized, easy-to-revise notes with headings, sub-points and bullet points on the given topic. Write the notes in ${lang} language.`,
+    topic
+  );
+  loader.style.display='none';
+  result.style.display='block';
+  result.textContent = reply;
+}
+
+/* ================= PRESENTATION GENERATOR ================= */
+async function generatePpt(){
+  const topic = document.getElementById('pptTopic').value.trim();
+  const slides = document.getElementById('pptSlides').value;
+  if(!topic){ alert(currentLang==='ur'?'براہ کرم موضوع درج کریں':'Please enter a topic'); return; }
+  const loader = document.getElementById('pptLoader');
+  const result = document.getElementById('pptResult');
+  loader.style.display='flex'; result.style.display='none';
+  const reply = await callClaude(
+    `You are a presentation outline generator. Create a ${slides}-slide presentation outline on the given topic. For each slide, give a slide number, title, and 3-4 bullet points of content. Respond in the same language as the input.`,
+    topic
+  );
+  loader.style.display='none';
+  result.style.display='block';
+  result.textContent = reply;
+}
+
+/* ================= CODING HELPER ================= */
+async function codeHelp(){
+  const code = document.getElementById('codeInput').value.trim();
+  const lang = document.getElementById('codeLang').value;
+  if(!code){ alert(currentLang==='ur'?'براہ کرم سوال یا کوڈ درج کریں':'Please enter your question or code'); return; }
+  const loader = document.getElementById('codeLoader');
+  const result = document.getElementById('codeResult');
+  loader.style.display='flex'; result.style.display='none';
+  const reply = await callClaude(
+    `You are a coding assistant helping with ${lang}. Provide clear, well-formatted code with explanations. If the user pasted code with an error, debug it and explain the fix. Respond in the same language as the user's input (Urdu or English) for explanations, but keep code itself in proper syntax.`,
+    code
+  );
+  loader.style.display='none';
+  result.style.display='block';
+  result.textContent = reply;
+}
+
+/* ================= ASSIGNMENT HELPER ================= */
+async function assignHelp(){
+  const text = document.getElementById('assignInput').value.trim();
+  if(!text){ alert(currentLang==='ur'?'براہ کرم اسائنمنٹ کا موضوع درج کریں':'Please enter your assignment topic'); return; }
+  const loader = document.getElementById('assignLoader');
+  const result = document.getElementById('assignResult');
+  loader.style.display='flex'; result.style.display='none';
+  const reply = await callClaude(
+    `You are an academic writing assistant. Help the student with their assignment by providing well-structured, clear content (essay, answer, or outline as appropriate). Respond in the same language as the input.`,
+    text
+  );
+  loader.style.display='none';
+  result.style.display='block';
+  result.textContent = reply;
+}
+
+/* ================= EXAM PREPARATION ================= */
+async function examPrep(){
+  const topic = document.getElementById('examTopic').value.trim();
+  const type = document.getElementById('examType').value;
+  if(!topic){ alert(currentLang==='ur'?'براہ کرم مضمون/موضوع درج کریں':'Please enter a subject/topic'); return; }
+  const loader = document.getElementById('examLoader');
+  const result = document.getElementById('examResult');
+  loader.style.display='flex'; result.style.display='none';
+  let instruction = type==='mcqs' ? '10 multiple choice questions with 4 options each and correct answers marked' : type==='qa' ? 'a list of important exam questions with concise model answers' : 'a structured day-by-day revision plan for this topic';
+  const reply = await callClaude(
+    `You are an exam preparation assistant. Generate ${instruction} for the given subject/topic. Respond in the same language as the input.`,
+    topic
+  );
+  loader.style.display='none';
+  result.style.display='block';
+  result.textContent = reply;
+}
+</script>
+</body>
+</html>

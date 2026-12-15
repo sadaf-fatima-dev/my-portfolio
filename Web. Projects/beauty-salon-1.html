@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUMIÈRE — Luxury Beauty Salon</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --blush:#f5e6e0;--rose:#c9967a;--rose-d:#a67660;--gold:#c8a876;
+  --cream:#faf6f2;--dark:#2c1f1a;--mid:#4a3228;--soft:#e8d5cc;--white:#fff;
+}
+html{scroll-behavior:smooth;}
+body{background:var(--cream);color:var(--dark);font-family:'Jost',sans-serif;font-weight:300;overflow-x:hidden;}
+
+/* TOAST */
+.tc{position:fixed;top:20px;right:20px;z-index:99999;display:flex;flex-direction:column;gap:10px;}
+.toast{background:var(--white);border:1px solid rgba(201,150,122,.2);border-left:3px solid var(--rose);padding:14px 18px;min-width:260px;max-width:320px;transform:translateX(120%);transition:transform .4s cubic-bezier(.16,1,.3,1);box-shadow:0 10px 40px rgba(44,31,26,.12);}
+.toast.show{transform:translateX(0);}
+.toast.success{border-left-color:#4caf50;}
+.toast.error{border-left-color:#f44336;}
+.t-title{font-size:12px;font-weight:500;letter-spacing:1px;color:var(--dark);margin-bottom:3px;}
+.t-msg{font-size:11px;opacity:.55;color:var(--dark);line-height:1.4;}
+.t-bar{height:2px;background:var(--rose);animation:tbar 3s linear forwards;margin-top:10px;}
+.toast.success .t-bar{background:#4caf50;}
+@keyframes tbar{from{width:100%;}to{width:0;}}
+
+/* OVERLAY & MODAL */
+.overlay{position:fixed;inset:0;background:rgba(44,31,26,.75);z-index:5000;opacity:0;pointer-events:none;transition:opacity .3s;backdrop-filter:blur(8px);}
+.overlay.open{opacity:1;pointer-events:all;}
+.modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-60%);z-index:5001;background:var(--white);width:min(580px,94vw);max-height:90vh;overflow-y:auto;padding:48px 40px;transition:transform .4s cubic-bezier(.16,1,.3,1),opacity .3s;opacity:0;pointer-events:none;box-shadow:0 30px 80px rgba(44,31,26,.2);}
+.modal.open{transform:translate(-50%,-50%);opacity:1;pointer-events:all;}
+.m-close{position:absolute;top:18px;right:18px;background:none;border:1px solid rgba(201,150,122,.3);color:var(--dark);width:32px;height:32px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:all .2s;}
+.m-close:hover{border-color:var(--rose);color:var(--rose);}
+.m-tag{font-size:9px;letter-spacing:5px;text-transform:uppercase;color:var(--rose);margin-bottom:8px;}
+.m-title{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:400;margin-bottom:26px;color:var(--dark);}
+
+/* FORMS */
+.fg{display:flex;flex-direction:column;gap:7px;margin-bottom:14px;}
+.fg label{font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--rose);}
+.fg input,.fg select,.fg textarea{border:none;border-bottom:1px solid rgba(44,31,26,.15);padding:12px 2px;font-family:'Jost',sans-serif;font-size:14px;color:var(--dark);background:transparent;outline:none;transition:border-color .3s;font-weight:300;resize:none;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-bottom-color:var(--rose);}
+.fg select{appearance:none;cursor:pointer;}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.err{font-size:10px;color:#e53935;margin-top:2px;}
+.inp-err{border-bottom-color:#e53935!important;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:15px 30px;font-family:'Jost',sans-serif;font-size:10px;letter-spacing:3px;text-transform:uppercase;font-weight:400;cursor:pointer;border:none;transition:all .25s;position:relative;overflow:hidden;text-decoration:none;white-space:nowrap;}
+.btn-rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.25);transform:scale(0);animation:rip .6s linear;}
+@keyframes rip{to{transform:scale(4);opacity:0;}}
+.btn-dark{background:var(--dark);color:var(--white);}
+.btn-dark:hover{background:var(--mid);transform:translateY(-2px);box-shadow:0 8px 24px rgba(44,31,26,.25);}
+.btn-rose{background:var(--rose);color:var(--white);}
+.btn-rose:hover{background:var(--rose-d);transform:translateY(-2px);box-shadow:0 8px 24px rgba(201,150,122,.35);}
+.btn-outline-d{background:transparent;color:var(--dark);border:1px solid rgba(44,31,26,.2);}
+.btn-outline-d:hover{border-color:var(--dark);transform:translateY(-2px);}
+.btn-outline-rose{background:transparent;color:var(--rose);border:1px solid rgba(201,150,122,.4);}
+.btn-outline-rose:hover{border-color:var(--rose);background:rgba(201,150,122,.06);}
+.btn-w{background:var(--white);color:var(--dark);}
+.btn-w:hover{background:var(--blush);}
+.btn-lg{padding:17px 38px;font-size:10px;}
+.btn-sm{padding:9px 20px;font-size:9px;letter-spacing:2px;}
+.btn.loading{opacity:.6;pointer-events:none;}
+.sp{width:13px;height:13px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;display:none;}
+.btn.loading .sp{display:block;}
+.btn.loading .bt{display:none;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;padding:0 60px;height:78px;display:flex;align-items:center;justify-content:space-between;background:rgba(250,246,242,.93);backdrop-filter:blur(20px);border-bottom:1px solid rgba(201,150,122,.12);transition:height .3s;}
+nav.scrolled{height:64px;}
+.logo{display:flex;flex-direction:column;text-decoration:none;cursor:pointer;}
+.logo-m{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;letter-spacing:8px;color:var(--dark);line-height:1;}
+.logo-s{font-size:8px;letter-spacing:5px;color:var(--rose);text-transform:uppercase;margin-top:3px;}
+.nav-links{display:flex;gap:38px;list-style:none;}
+.nav-links a{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--dark);text-decoration:none;opacity:.5;transition:opacity .25s;cursor:pointer;position:relative;}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:var(--rose);transition:width .3s;}
+.nav-links a:hover{opacity:1;}
+.nav-links a:hover::after{width:100%;}
+.nav-acts{display:flex;gap:10px;align-items:center;}
+
+/* HERO */
+.hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;padding-top:78px;overflow:hidden;}
+.hero-l{display:flex;flex-direction:column;justify-content:center;padding:80px 56px 80px 60px;position:relative;}
+.hero-l::after{content:'';position:absolute;top:80px;right:0;width:1px;height:calc(100% - 160px);background:linear-gradient(to bottom,transparent,rgba(201,150,122,.25),transparent);}
+.h-eye{display:flex;align-items:center;gap:14px;margin-bottom:32px;opacity:0;animation:fin 1s .4s forwards;}
+.h-line{width:36px;height:1px;background:var(--rose);}
+.h-eytxt{font-size:10px;letter-spacing:5px;text-transform:uppercase;color:var(--rose);}
+.h-title{font-family:'Cormorant Garamond',serif;font-size:clamp(48px,5.5vw,84px);font-weight:300;line-height:1.1;color:var(--dark);margin-bottom:28px;opacity:0;animation:fin 1s .6s forwards;}
+.h-title em{font-style:italic;color:var(--rose);}
+.h-desc{font-size:15px;line-height:1.85;opacity:.5;max-width:360px;margin-bottom:44px;opacity:0;animation:fin 1s .8s forwards;}
+.h-btns{display:flex;gap:14px;flex-wrap:wrap;opacity:0;animation:fin 1s 1s forwards;}
+.h-stats{display:flex;gap:36px;margin-top:50px;padding-top:36px;border-top:1px solid rgba(201,150,122,.18);opacity:0;animation:fin 1s 1.2s forwards;}
+.h-stat{}
+.h-sn{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:300;color:var(--rose);line-height:1;}
+.h-sl{font-size:9px;letter-spacing:3px;text-transform:uppercase;opacity:.45;margin-top:3px;}
+.hero-r{position:relative;overflow:hidden;}
+.h-img{width:100%;height:100%;background:linear-gradient(135deg,var(--soft) 0%,#d4b5a8 30%,var(--rose) 65%,var(--rose-d) 100%);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:180px;color:rgba(255,255,255,.12);font-style:italic;}
+.h-float{position:absolute;bottom:56px;left:-28px;background:var(--white);padding:22px 26px;box-shadow:0 20px 56px rgba(44,31,26,.14);animation:fc 3s ease-in-out infinite;}
+@keyframes fc{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+.hf-lab{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--rose);margin-bottom:6px;}
+.hf-r{font-family:'Cormorant Garamond',serif;font-size:32px;color:var(--dark);line-height:1;}
+.hf-s{color:var(--gold);font-size:12px;letter-spacing:2px;margin-top:4px;}
+.hf-c{font-size:10px;opacity:.35;margin-top:3px;}
+.h-badge{position:absolute;top:48px;right:38px;width:96px;height:96px;border-radius:50%;background:var(--dark);display:flex;align-items:center;justify-content:center;animation:rb 12s linear infinite;}
+@keyframes rb{from{transform:rotate(0);}to{transform:rotate(360deg);}}
+.badge-in{animation:rb 12s linear infinite reverse;text-align:center;}
+.badge-top{font-size:8px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;line-height:1.4;}
+.badge-yr{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--white);line-height:1;}
+@keyframes fin{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+
+/* STRIP */
+.strip{background:var(--dark);padding:20px 60px;display:flex;align-items:center;gap:50px;overflow:hidden;}
+.s-lab{font-size:9px;letter-spacing:5px;text-transform:uppercase;color:var(--gold);white-space:nowrap;flex-shrink:0;}
+.s-items{display:flex;gap:44px;animation:mq 20s linear infinite;}
+.s-item{display:flex;align-items:center;gap:44px;white-space:nowrap;}
+.s-item span{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:rgba(255,255,255,.35);}
+.s-dot{width:3px;height:3px;background:var(--rose);border-radius:50%;flex-shrink:0;}
+@keyframes mq{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+/* SECTION COMMONS */
+.sec-eye{display:flex;align-items:center;gap:14px;margin-bottom:20px;}
+.sec-line{width:28px;height:1px;background:var(--rose);}
+.sec-tag{font-size:9px;letter-spacing:5px;text-transform:uppercase;color:var(--rose);}
+.sec-ts{font-family:'Cormorant Garamond',serif;font-size:clamp(34px,4vw,54px);font-weight:300;line-height:1.15;color:var(--dark);}
+.sec-ts em{font-style:italic;color:var(--rose);}
+.sec-body{font-size:15px;line-height:1.9;opacity:.5;}
+
+/* ABOUT */
+.about{padding:110px 60px;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;}
+.ab-vis{position:relative;}
+.ab-main{width:100%;aspect-ratio:4/5;background:linear-gradient(160deg,var(--soft),var(--rose));display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:90px;color:rgba(255,255,255,.18);font-style:italic;}
+.ab-acc{position:absolute;bottom:-28px;right:-28px;width:52%;aspect-ratio:1;background:var(--dark);display:flex;align-items:center;justify-content:center;font-size:50px;color:rgba(255,255,255,.08);}
+.ab-quote{position:absolute;top:36px;left:-18px;background:var(--white);padding:18px;box-shadow:0 10px 36px rgba(44,31,26,.1);max-width:170px;}
+.ab-qt{font-family:'Cormorant Garamond',serif;font-size:15px;font-style:italic;color:var(--dark);line-height:1.55;}
+.ab-qa{font-size:8px;letter-spacing:3px;text-transform:uppercase;color:var(--rose);margin-top:8px;}
+.sig{font-family:'Cormorant Garamond',serif;font-size:34px;font-style:italic;color:var(--rose);margin-top:26px;}
+
+/* SERVICES */
+.services{padding:110px 60px;background:var(--blush);}
+.svc-hdr{text-align:center;margin-bottom:60px;}
+.svc-hdr .sec-eye{justify-content:center;}
+.svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.svc{background:var(--white);padding:44px 32px;position:relative;overflow:hidden;transition:transform .3s,box-shadow .3s;}
+.svc::before{content:'';position:absolute;bottom:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,var(--rose),var(--gold));transform:scaleX(0);transform-origin:left;transition:transform .4s;}
+.svc:hover::before{transform:scaleX(1);}
+.svc:hover{transform:translateY(-4px);box-shadow:0 20px 50px rgba(44,31,26,.09);}
+.svc-icon{width:50px;height:50px;background:var(--blush);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:20px;font-size:20px;}
+.svc-name{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:400;margin-bottom:12px;color:var(--dark);}
+.svc-desc{font-size:13px;line-height:1.8;opacity:.5;margin-bottom:20px;}
+.svc-price{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--rose);margin-bottom:18px;display:block;}
+.svc-price span{font-size:10px;font-family:'Jost',sans-serif;letter-spacing:2px;opacity:.45;font-weight:300;}
+
+/* TEAM */
+.team{padding:110px 60px;}
+.team-hdr{text-align:center;margin-bottom:60px;}
+.team-hdr .sec-eye{justify-content:center;}
+.team-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
+.tcard{text-align:center;}
+.tphoto{width:100%;aspect-ratio:3/4;margin-bottom:18px;display:flex;align-items:center;justify-content:center;font-size:56px;position:relative;overflow:hidden;}
+.tcard:nth-child(1) .tphoto{background:linear-gradient(160deg,#e8c5b8,#c9967a);}
+.tcard:nth-child(2) .tphoto{background:linear-gradient(160deg,#d4c5b8,#b8967a);}
+.tcard:nth-child(3) .tphoto{background:linear-gradient(160deg,#c8b5a8,#a88060);}
+.tcard:nth-child(4) .tphoto{background:linear-gradient(160deg,#dcc5b0,#c8907a);}
+.t-overlay{position:absolute;inset:0;background:rgba(44,31,26,.52);opacity:0;transition:opacity .3s;display:flex;align-items:center;justify-content:center;gap:10px;}
+.tcard:hover .t-overlay{opacity:1;}
+.t-sb{width:34px;height:34px;border:1px solid rgba(255,255,255,.45);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;text-decoration:none;cursor:pointer;transition:all .2s;}
+.t-sb:hover{background:var(--rose);border-color:var(--rose);}
+.t-name{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--dark);margin-bottom:5px;}
+.t-role{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--rose);}
+
+/* GALLERY */
+.gallery{padding:0 60px 110px;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:230px 230px;gap:10px;}
+.gi{overflow:hidden;position:relative;}
+.gi:nth-child(1){grid-column:span 2;grid-row:span 2;}
+.gfill{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:48px;transition:transform .5s ease;}
+.gi:hover .gfill{transform:scale(1.07);}
+.gi:nth-child(1) .gfill{background:linear-gradient(135deg,#d4b5a8,#c9967a);font-size:96px;}
+.gi:nth-child(2) .gfill{background:linear-gradient(135deg,#e8d5cc,#d4b5a8);}
+.gi:nth-child(3) .gfill{background:linear-gradient(135deg,#c8a876,#a88060);}
+.gi:nth-child(4) .gfill{background:linear-gradient(135deg,#2c1f1a,#4a3228);font-size:36px;color:rgba(255,255,255,.3);}
+.gi:nth-child(5) .gfill{background:linear-gradient(135deg,#c9967a,#a67660);}
+
+/* TESTIMONIALS */
+.testimonials{padding:110px 60px;background:var(--dark);color:var(--white);}
+.test-hdr{text-align:center;margin-bottom:60px;}
+.test-hdr .sec-eye{justify-content:center;}
+.test-hdr .sec-tag{color:var(--gold);}
+.test-hdr .sec-line{background:var(--gold);}
+.test-hdr .sec-ts{color:var(--white);}
+.test-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.tcard-t{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);padding:36px 28px;position:relative;}
+.tcard-t::before{content:'"';font-family:'Cormorant Garamond',serif;font-size:72px;color:var(--rose);opacity:.25;line-height:1;display:block;margin-bottom:-12px;}
+.t-text{font-family:'Cormorant Garamond',serif;font-size:17px;font-style:italic;line-height:1.7;opacity:.8;margin-bottom:24px;}
+.t-div{width:28px;height:1px;background:var(--rose);margin-bottom:16px;}
+.t-name{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:4px;}
+.t-stars{color:var(--gold);font-size:11px;}
+
+/* BOOKING */
+.booking{padding:110px 60px;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start;}
+.bk-info{display:flex;flex-direction:column;gap:24px;margin-top:36px;}
+.bi{display:flex;gap:14px;align-items:flex-start;}
+.bi-ic{width:40px;height:40px;border:1px solid rgba(201,150,122,.3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.bi-lab{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--rose);margin-bottom:3px;}
+.bi-val{font-size:13px;opacity:.5;line-height:1.6;}
+.bk-form{background:var(--white);padding:44px;box-shadow:0 20px 60px rgba(44,31,26,.08);}
+.bk-ftitle{font-family:'Cormorant Garamond',serif;font-size:28px;margin-bottom:26px;color:var(--dark);}
+.time-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 14px;}
+.ts{border:1px solid rgba(44,31,26,.12);padding:10px 8px;text-align:center;font-size:11px;letter-spacing:1px;cursor:pointer;transition:all .22s;color:var(--dark);}
+.ts:hover{border-color:var(--rose);background:rgba(201,150,122,.06);}
+.ts.sel{border-color:var(--rose);background:var(--rose);color:var(--white);}
+.ts.booked{background:rgba(44,31,26,.05);color:rgba(44,31,26,.25);pointer-events:none;text-decoration:line-through;}
+.avail-legend{display:flex;gap:16px;font-size:10px;opacity:.5;margin-top:6px;margin-bottom:14px;letter-spacing:1px;}
+.leg{display:flex;align-items:center;gap:6px;}
+.leg-dot{width:10px;height:10px;border-radius:50%;}
+
+/* PACKAGES */
+.packages{padding:110px 60px;background:var(--blush);}
+.pkg-hdr{text-align:center;margin-bottom:60px;}
+.pkg-hdr .sec-eye{justify-content:center;}
+.pkg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.pkg{background:var(--white);padding:40px 32px;position:relative;transition:transform .3s,box-shadow .3s;text-align:center;}
+.pkg.popular{border:2px solid var(--rose);}
+.pkg-pop-badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--rose);color:#fff;font-size:9px;letter-spacing:3px;text-transform:uppercase;padding:5px 16px;}
+.pkg:hover{transform:translateY(-4px);box-shadow:0 20px 50px rgba(44,31,26,.1);}
+.pkg-name{font-family:'Cormorant Garamond',serif;font-size:26px;margin-bottom:8px;color:var(--dark);}
+.pkg-price{font-family:'Cormorant Garamond',serif;font-size:44px;color:var(--rose);line-height:1;margin-bottom:4px;}
+.pkg-sub{font-size:10px;letter-spacing:2px;opacity:.4;text-transform:uppercase;margin-bottom:24px;}
+.pkg-features{list-style:none;margin-bottom:28px;display:flex;flex-direction:column;gap:10px;}
+.pkg-features li{font-size:13px;opacity:.6;display:flex;align-items:center;justify-content:center;gap:8px;}
+.pkg-features li::before{content:'✦';color:var(--rose);font-size:9px;}
+
+/* FOOTER */
+footer{background:var(--dark);color:var(--white);padding:70px 60px 36px;}
+.ft{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:56px;padding-bottom:56px;border-bottom:1px solid rgba(255,255,255,.07);margin-bottom:36px;}
+.f-brand{font-family:'Cormorant Garamond',serif;font-size:30px;letter-spacing:8px;margin-bottom:6px;}
+.f-sub{font-size:8px;letter-spacing:5px;color:var(--rose);text-transform:uppercase;margin-bottom:16px;}
+.f-desc{font-size:12px;opacity:.3;line-height:1.8;max-width:220px;}
+.fc-title{font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:16px;}
+.fc ul{list-style:none;display:flex;flex-direction:column;gap:9px;}
+.fc a{font-size:12px;color:rgba(255,255,255,.3);text-decoration:none;cursor:pointer;transition:color .25s;}
+.fc a:hover{color:var(--rose);}
+.fb{display:flex;justify-content:space-between;align-items:center;}
+.fcopy{font-size:10px;opacity:.2;letter-spacing:1px;}
+.fsoc{display:flex;gap:10px;}
+.fsb{width:34px;height:34px;border:1px solid rgba(255,255,255,.1);border-radius:50%;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.3);font-size:11px;text-decoration:none;cursor:pointer;transition:all .25s;}
+.fsb:hover{border-color:var(--rose);color:var(--rose);}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease;}
+.reveal.vis{opacity:1;transform:translateY(0);}
+
+@media(max-width:860px){
+  nav{padding:0 18px;}
+  .nav-links,.nav-acts .btn:first-child{display:none;}
+  .hero{grid-template-columns:1fr;}
+  .hero-r{height:40vh;}
+  .hero-l{padding:56px 18px;}
+  .about,.booking{grid-template-columns:1fr;padding:60px 18px;}
+  .ab-vis{display:none;}
+  .services,.packages,.testimonials,.team,footer{padding:60px 18px;}
+  .svc-grid,.test-grid,.pkg-grid{grid-template-columns:1fr;}
+  .team-grid{grid-template-columns:1fr 1fr;}
+  .gallery{padding:0 18px 60px;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,160px);}
+  .gi:nth-child(1){grid-column:span 2;grid-row:span 2;}
+  .ft{grid-template-columns:1fr 1fr;}
+  .strip{padding:16px 18px;}
+}
+</style>
+</head>
+<body>
+
+<div class="tc" id="tc"></div>
+
+<!-- BOOKING MODAL -->
+<div class="overlay" id="bo"><div class="modal" id="bm">
+  <button class="m-close" onclick="closeM('bo','bm')">✕</button>
+  <div class="m-tag">Reserve Your Spot</div>
+  <div class="m-title">Book Appointment</div>
+  <div class="fg-row">
+    <div class="fg"><label>First Name *</label><input id="b-fn" placeholder="Sara"><span class="err" id="b-fn-e"></span></div>
+    <div class="fg"><label>Last Name *</label><input id="b-ln" placeholder="Khan"><span class="err" id="b-ln-e"></span></div>
+  </div>
+  <div class="fg"><label>Phone *</label><input type="tel" id="b-ph" placeholder="+92 300 0000000"><span class="err" id="b-ph-e"></span></div>
+  <div class="fg"><label>Email</label><input type="email" id="b-em" placeholder="sara@email.com"></div>
+  <div class="fg"><label>Select Service *</label>
+    <select id="b-sv">
+      <option value="">Choose Service</option>
+      <option>Hair Styling — from Rs. 2,500</option>
+      <option>Skin Treatment — from Rs. 3,500</option>
+      <option>Nail Artistry — from Rs. 1,500</option>
+      <option>Bridal Package — from Rs. 25,000</option>
+      <option>Massage & Wellness — from Rs. 4,000</option>
+      <option>Makeup & Glam — from Rs. 3,000</option>
+    </select><span class="err" id="b-sv-e"></span>
+  </div>
+  <div class="fg-row">
+    <div class="fg"><label>Preferred Date *</label><input type="date" id="b-dt"><span class="err" id="b-dt-e"></span></div>
+    <div class="fg"><label>Preferred Time</label>
+      <div class="time-slots" id="tSlots"></div>
+    </div>
+  </div>
+  <div class="fg"><label>Special Requests</label><textarea id="b-sr" rows="3" placeholder="Any allergies, preferences or special notes..."></textarea></div>
+  <button class="btn btn-rose btn-lg" id="bBtn" onclick="submitBook()" style="width:100%;margin-top:6px;"><div class="sp"></div><span class="bt">Confirm Booking ✓</span></button>
+</div></div>
+
+<!-- GALLERY MODAL -->
+<div class="overlay" id="go"><div class="modal" id="gm">
+  <button class="m-close" onclick="closeM('go','gm')">✕</button>
+  <div class="m-tag">Lumière Gallery</div>
+  <div class="m-title">Our Work</div>
+  <p style="font-size:14px;line-height:1.8;opacity:.5;margin-bottom:24px;">Follow us on Instagram @lumierelahore to see our latest work, transformations, and behind-the-scenes moments from our salon.</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px;">
+    <div style="height:160px;background:linear-gradient(135deg,#e8d5cc,#c9967a);display:flex;align-items:center;justify-content:center;font-size:48px;">💇‍♀️</div>
+    <div style="height:160px;background:linear-gradient(135deg,#d4b5a8,#a88060);display:flex;align-items:center;justify-content:center;font-size:48px;">💅</div>
+    <div style="height:160px;background:linear-gradient(135deg,#c9967a,#a67660);display:flex;align-items:center;justify-content:center;font-size:48px;">💆‍♀️</div>
+    <div style="height:160px;background:linear-gradient(135deg,#2c1f1a,#4a3228);display:flex;align-items:center;justify-content:center;font-size:48px;">✨</div>
+  </div>
+  <a href="https://instagram.com" target="_blank" class="btn btn-rose btn-lg" style="width:100%;"><span class="bt">Follow on Instagram →</span></a>
+</div></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a class="logo" href="#">
+    <span class="logo-m">LUMIÈRE</span>
+    <span class="logo-s">Beauty & Wellness</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#" onclick="ss(event,'services')">Services</a></li>
+    <li><a href="#" onclick="ss(event,'team')">Team</a></li>
+    <li><a href="#" onclick="ss(event,'packages')">Packages</a></li>
+    <li><a href="#" onclick="ss(event,'booking')">Book</a></li>
+  </ul>
+  <div class="nav-acts">
+    <a href="tel:+923001234567" class="btn btn-outline-rose btn-sm">📞 Call Us</a>
+    <button class="btn btn-rose btn-sm" onclick="openBook()"><div class="sp"></div><span class="bt">Book Now</span></button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-l">
+    <div class="h-eye"><div class="h-line"></div><span class="h-eytxt">Luxury Beauty Salon — Lahore</span></div>
+    <h1 class="h-title">Where Beauty<br>Meets <em>Artistry</em></h1>
+    <p class="h-desc" style="animation:fin 1s .8s forwards;">Experience transformative beauty treatments crafted by passionate experts. Every visit is a moment made just for you.</p>
+    <div class="h-btns">
+      <button class="btn btn-dark btn-lg" onclick="openBook()"><div class="sp"></div><span class="bt">Book Appointment</span></button>
+      <button class="btn btn-outline-d btn-lg" onclick="ss(event,'services')"><span class="bt">Explore Services</span></button>
+    </div>
+    <div class="h-stats">
+      <div class="h-stat"><div class="h-sn" data-t="1200">0</div><div class="h-sl">Happy Clients</div></div>
+      <div class="h-stat"><div class="h-sn">4.9★</div><div class="h-sl">Google Rating</div></div>
+      <div class="h-stat"><div class="h-sn" data-t="12">0</div><div class="h-sl">Years Experience</div></div>
+    </div>
+  </div>
+  <div class="hero-r">
+    <div class="h-img">L</div>
+    <div class="h-float">
+      <div class="hf-lab">Client Rating</div>
+      <div class="hf-r">4.9</div>
+      <div class="hf-s">★★★★★</div>
+      <div class="hf-c">from 400+ reviews</div>
+    </div>
+    <div class="h-badge"><div class="badge-in"><div class="badge-top">EST.</div><div class="badge-yr">2012</div><div class="badge-top">LAHORE</div></div></div>
+  </div>
+</section>
+
+<!-- STRIP -->
+<div class="strip">
+  <div class="s-lab">We Offer</div>
+  <div class="s-items">
+    <div class="s-item"><span>Hair Styling</span><div class="s-dot"></div><span>Skin Treatments</span><div class="s-dot"></div><span>Nail Art</span><div class="s-dot"></div><span>Bridal Packages</span><div class="s-dot"></div><span>Massage Therapy</span><div class="s-dot"></div><span>Makeup Artistry</span><div class="s-dot"></div></div>
+    <div class="s-item"><span>Hair Styling</span><div class="s-dot"></div><span>Skin Treatments</span><div class="s-dot"></div><span>Nail Art</span><div class="s-dot"></div><span>Bridal Packages</span><div class="s-dot"></div><span>Massage Therapy</span><div class="s-dot"></div><span>Makeup Artistry</span><div class="s-dot"></div></div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="about reveal">
+  <div class="ab-vis">
+    <div class="ab-main">✦</div>
+    <div class="ab-acc">✿</div>
+    <div class="ab-quote"><div class="ab-qt">"Beauty is a light in the heart."</div><div class="ab-qa">— Kahlil Gibran</div></div>
+  </div>
+  <div>
+    <div class="sec-eye"><div class="sec-line"></div><span class="sec-tag">Our Story</span></div>
+    <h2 class="sec-ts" style="margin-bottom:20px;">More Than a Salon,<br><em>A Sanctuary</em></h2>
+    <p class="sec-body" style="margin-bottom:16px;">Founded in 2012, LUMIÈRE was born from a simple dream: to create a space where every woman feels celebrated. Our team of certified artists bring years of expertise and a deep passion for their craft.</p>
+    <p class="sec-body" style="margin-bottom:24px;">We source only premium, cruelty-free products and stay ahead of beauty innovations to deliver results that exceed expectations every single time.</p>
+    <button class="btn btn-rose" onclick="openBook()"><span class="bt">Experience Lumière →</span></button>
+    <div class="sig">Lumière</div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="services reveal" id="services">
+  <div class="svc-hdr">
+    <div class="sec-eye"><div class="sec-line"></div><span class="sec-tag">What We Offer</span><div class="sec-line"></div></div>
+    <h2 class="sec-ts">Our <em>Services</em></h2>
+  </div>
+  <div class="svc-grid">
+    <div class="svc"><div class="svc-icon">💇‍♀️</div><div class="svc-name">Hair Styling</div><p class="svc-desc">Precision cuts, balayage, keratin treatments, blowouts — tailored to your hair type and lifestyle.</p><span class="svc-price">From Rs. 2,500 <span>/ Session</span></span><button class="btn btn-outline-rose btn-sm" onclick="openBook()"><span class="bt">Book Now</span></button></div>
+    <div class="svc"><div class="svc-icon">✨</div><div class="svc-name">Skin Treatments</div><p class="svc-desc">Hydrafacials, chemical peels, LED therapy and customized facials for radiant, glowing skin.</p><span class="svc-price">From Rs. 3,500 <span>/ Session</span></span><button class="btn btn-outline-rose btn-sm" onclick="openBook()"><span class="bt">Book Now</span></button></div>
+    <div class="svc"><div class="svc-icon">💅</div><div class="svc-name">Nail Artistry</div><p class="svc-desc">Gel nails, extensions, French tips, and intricate nail art by our dedicated nail specialists.</p><span class="svc-price">From Rs. 1,500 <span>/ Session</span></span><button class="btn btn-outline-rose btn-sm" onclick="openBook()"><span class="bt">Book Now</span></button></div>
+    <div class="svc"><div class="svc-icon">👰</div><div class="svc-name">Bridal Package</div><p class="svc-desc">Complete bridal beauty packages including trials, day-of glam and party looks — your perfect day.</p><span class="svc-price">From Rs. 25,000 <span>/ Package</span></span><button class="btn btn-rose btn-sm" onclick="openBook()"><span class="bt">Enquire Now</span></button></div>
+    <div class="svc"><div class="svc-icon">🧖‍♀️</div><div class="svc-name">Massage & Wellness</div><p class="svc-desc">Swedish, deep tissue, and aromatherapy massages to restore your body's natural balance.</p><span class="svc-price">From Rs. 4,000 <span>/ Session</span></span><button class="btn btn-outline-rose btn-sm" onclick="openBook()"><span class="bt">Book Now</span></button></div>
+    <div class="svc"><div class="svc-icon">💄</div><div class="svc-name">Makeup & Glam</div><p class="svc-desc">Event, editorial, and everyday makeup by our certified artists using premium international brands.</p><span class="svc-price">From Rs. 3,000 <span>/ Look</span></span><button class="btn btn-outline-rose btn-sm" onclick="openBook()"><span class="bt">Book Now</span></button></div>
+  </div>
+</section>
+
+<!-- PACKAGES -->
+<section class="packages reveal" id="packages">
+  <div class="pkg-hdr">
+    <div class="sec-eye"><div class="sec-line"></div><span class="sec-tag">Value Packages</span><div class="sec-line"></div></div>
+    <h2 class="sec-ts">Our <em>Packages</em></h2>
+  </div>
+  <div class="pkg-grid">
+    <div class="pkg">
+      <div class="pkg-name">Glow Essentials</div>
+      <div class="pkg-price">Rs. 6,500</div>
+      <div class="pkg-sub">per session</div>
+      <ul class="pkg-features">
+        <li>Basic Facial</li><li>Threading & Shaping</li><li>Basic Manicure</li><li>Blowout & Style</li>
+      </ul>
+      <button class="btn btn-outline-d" onclick="openBook()"><span class="bt">Book Package</span></button>
+    </div>
+    <div class="pkg popular">
+      <div class="pkg-pop-badge">Most Popular</div>
+      <div class="pkg-name">Lumière Luxe</div>
+      <div class="pkg-price">Rs. 14,500</div>
+      <div class="pkg-sub">per session</div>
+      <ul class="pkg-features">
+        <li>HydraFacial Treatment</li><li>Full Hair Color + Blowout</li><li>Gel Nails</li><li>Aromatherapy Massage</li><li>Makeup Application</li>
+      </ul>
+      <button class="btn btn-rose" onclick="openBook()"><span class="bt">Book Package</span></button>
+    </div>
+    <div class="pkg">
+      <div class="pkg-name">Bridal Supreme</div>
+      <div class="pkg-price">Rs. 32,000</div>
+      <div class="pkg-sub">complete package</div>
+      <ul class="pkg-features">
+        <li>2 Trial Sessions</li><li>Day-Of Bridal Glam</li><li>Full Nail Artistry</li><li>Skin Prep Package</li><li>3 Family Members</li><li>Dedicated Stylist</li>
+      </ul>
+      <button class="btn btn-outline-d" onclick="openBook()"><span class="bt">Book Package</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section class="team reveal" id="team">
+  <div class="team-hdr">
+    <div class="sec-eye"><div class="sec-line"></div><span class="sec-tag">Meet the Artists</span><div class="sec-line"></div></div>
+    <h2 class="sec-ts">Our <em>Expert Team</em></h2>
+  </div>
+  <div class="team-grid">
+    <div class="tcard"><div class="tphoto"><span>👩‍🦱</span><div class="t-overlay"><a class="t-sb" href="#" onclick="socClick(event,'Instagram')">ig</a><a class="t-sb" href="#" onclick="openBook()">📅</a></div></div><div class="t-name">Sarah Malik</div><div class="t-role">Lead Hair Stylist</div></div>
+    <div class="tcard"><div class="tphoto"><span>👩</span><div class="t-overlay"><a class="t-sb" href="#" onclick="socClick(event,'Instagram')">ig</a><a class="t-sb" href="#" onclick="openBook()">📅</a></div></div><div class="t-name">Aisha Raza</div><div class="t-role">Skin Specialist</div></div>
+    <div class="tcard"><div class="tphoto"><span>👩‍🦰</span><div class="t-overlay"><a class="t-sb" href="#" onclick="socClick(event,'Instagram')">ig</a><a class="t-sb" href="#" onclick="openBook()">📅</a></div></div><div class="t-name">Noor Ahmed</div><div class="t-role">Makeup Artist</div></div>
+    <div class="tcard"><div class="tphoto"><span>👩‍🦳</span><div class="t-overlay"><a class="t-sb" href="#" onclick="socClick(event,'Instagram')">ig</a><a class="t-sb" href="#" onclick="openBook()">📅</a></div></div><div class="t-name">Zara Khan</div><div class="t-role">Nail Artist</div></div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<div class="gallery reveal">
+  <div class="gi" onclick="openM('go','gm')"><div class="gfill">🌸</div></div>
+  <div class="gi" onclick="openM('go','gm')"><div class="gfill">💆‍♀️</div></div>
+  <div class="gi" onclick="openM('go','gm')"><div class="gfill">💅</div></div>
+  <div class="gi" onclick="openM('go','gm')"><div class="gfill">✦</div></div>
+  <div class="gi" onclick="openM('go','gm')"><div class="gfill">💇‍♀️</div></div>
+</div>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials reveal">
+  <div class="test-hdr">
+    <div class="sec-eye"><div class="sec-line" style="background:var(--gold);"></div><span class="sec-tag">Client Love</span><div class="sec-line" style="background:var(--gold);"></div></div>
+    <h2 class="sec-ts" style="color:var(--white);">What Our <em style="color:var(--rose);">Clients Say</em></h2>
+  </div>
+  <div class="test-grid">
+    <div class="tcard-t"><div class="t-text">LUMIÈRE transformed my look for my wedding day. Sarah and Noor are absolute magicians. Every guest asked who did my hair and makeup!</div><div class="t-div"></div><div class="t-name">Farah Siddiqi</div><div class="t-stars">★★★★★</div></div>
+    <div class="tcard-t"><div class="t-text">I've been coming here for 3 years and every visit feels like a treat. The facials are incredible and the whole team makes you feel so valued.</div><div class="t-div"></div><div class="t-name">Hina Qureshi</div><div class="t-stars">★★★★★</div></div>
+    <div class="tcard-t"><div class="t-text">Finally found a salon that truly understands hair. My keratin treatment was done perfectly and my hair has never felt healthier. Highly recommend!</div><div class="t-div"></div><div class="t-name">Maryam Ali</div><div class="t-stars">★★★★★</div></div>
+  </div>
+  <div style="text-align:center;margin-top:50px;">
+    <button class="btn btn-outline-rose btn-lg" style="border-color:rgba(201,150,122,.4);color:var(--white);" onclick="openBook()"><span class="bt">Book Your Experience →</span></button>
+  </div>
+</section>
+
+<!-- BOOKING SECTION -->
+<section class="booking reveal" id="booking">
+  <div>
+    <div class="sec-eye"><div class="sec-line"></div><span class="sec-tag">Reserve Your Spot</span></div>
+    <h2 class="sec-ts" style="margin-bottom:16px;">Book Your<br><em>Appointment</em></h2>
+    <p class="sec-body" style="max-width:300px;margin-bottom:28px;">Ready to feel your best? Book online or give us a call. We confirm within 24 hours.</p>
+    <div class="bk-info">
+      <div class="bi"><div class="bi-ic">📍</div><div><div class="bi-lab">Find Us</div><div class="bi-val">24 Gulberg III, Main Boulevard<br>Lahore, Pakistan</div></div></div>
+      <div class="bi"><div class="bi-ic">🕐</div><div><div class="bi-lab">Hours</div><div class="bi-val">Mon – Sat: 10am – 8pm<br>Sunday: 11am – 6pm</div></div></div>
+      <div class="bi"><div class="bi-ic">📞</div><div><div class="bi-lab">Phone / WhatsApp</div><div class="bi-val">+92 300 123 4567<br>+92 42 123 4567</div></div></div>
+      <div class="bi"><div class="bi-ic">📧</div><div><div class="bi-lab">Email</div><div class="bi-val">book@lumierelahore.com<br>hello@lumierelahore.com</div></div></div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:28px;">
+      <button class="btn btn-rose btn-lg" onclick="openBook()"><span class="bt">Book Online →</span></button>
+      <a href="https://wa.me/923001234567" target="_blank" class="btn btn-outline-d btn-lg"><span class="bt">💬 WhatsApp</span></a>
+    </div>
+  </div>
+  <div class="bk-form">
+    <div class="bk-ftitle">Quick Booking Request</div>
+    <div class="fg-row">
+      <div class="fg"><label>Name *</label><input id="qb-n" placeholder="Your Name"><span class="err" id="qb-n-e"></span></div>
+      <div class="fg"><label>Phone *</label><input type="tel" id="qb-p" placeholder="+92 300 0000000"><span class="err" id="qb-p-e"></span></div>
+    </div>
+    <div class="fg"><label>Select Service *</label>
+      <select id="qb-s"><option value="">Choose Service</option><option>Hair Styling</option><option>Skin Treatment</option><option>Nail Artistry</option><option>Bridal Package</option><option>Massage & Wellness</option><option>Makeup & Glam</option></select>
+      <span class="err" id="qb-s-e"></span>
+    </div>
+    <div class="fg-row">
+      <div class="fg"><label>Preferred Date *</label><input type="date" id="qb-d"><span class="err" id="qb-d-e"></span></div>
+      <div class="fg"><label>Preferred Time</label><input type="time" id="qb-t"></div>
+    </div>
+    <div class="fg"><label>Notes</label><textarea id="qb-m" rows="3" placeholder="Any special requests..."></textarea></div>
+    <button class="btn btn-rose btn-lg" id="qbBtn" onclick="submitQBook()" style="width:100%;"><div class="sp"></div><span class="bt">Confirm Booking →</span></button>
+    <div style="text-align:center;font-size:10px;opacity:.35;margin-top:12px;letter-spacing:1px;">We'll confirm within 24 hours via WhatsApp / Call</div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft">
+    <div>
+      <div class="f-brand">LUMIÈRE</div>
+      <div class="f-sub">Beauty & Wellness</div>
+      <p class="f-desc">Your sanctuary of beauty in the heart of Lahore. Where artistry meets care, and every client leaves glowing.</p>
+    </div>
+    <div class="fc"><div class="fc-title">Services</div><ul>
+      <li><a onclick="openBook()">Hair Styling</a></li>
+      <li><a onclick="openBook()">Skin Care</a></li>
+      <li><a onclick="openBook()">Nail Art</a></li>
+      <li><a onclick="openBook()">Bridal Packages</a></li>
+      <li><a onclick="openBook()">Massage & Wellness</a></li>
+    </ul></div>
+    <div class="fc"><div class="fc-title">Salon</div><ul>
+      <li><a href="#">About Us</a></li>
+      <li><a href="#" onclick="ss(event,'team')">Our Team</a></li>
+      <li><a onclick="openM('go','gm')">Gallery</a></li>
+      <li><a href="#">Reviews</a></li>
+      <li><a href="#">Gift Cards</a></li>
+    </ul></div>
+    <div class="fc"><div class="fc-title">Contact</div><ul>
+      <li><a onclick="openBook()">Book Appointment</a></li>
+      <li><a href="https://wa.me/923001234567">WhatsApp Us</a></li>
+      <li><a href="tel:+923001234567">+92 300 123 4567</a></li>
+      <li><a href="mailto:book@lumierelahore.com">Email Us</a></li>
+    </ul></div>
+  </div>
+  <div class="fb">
+    <div class="fcopy">© 2026 Lumière Beauty Salon. All rights reserved.</div>
+    <div class="fsoc">
+      <a class="fsb" onclick="socClick(event,'Instagram')">ig</a>
+      <a class="fsb" onclick="socClick(event,'Facebook')">fb</a>
+      <a class="fsb" onclick="socClick(event,'YouTube')">yt</a>
+      <a class="fsb" onclick="socClick(event,'TikTok')">tk</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// RIPPLE
+document.querySelectorAll('.btn').forEach(btn=>{
+  btn.addEventListener('click',function(e){
+    const r=document.createElement('span');r.className='btn-rip';
+    const rect=this.getBoundingClientRect();const size=Math.max(rect.width,rect.height)*2;
+    r.style.cssText=`width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px;`;
+    this.appendChild(r);setTimeout(()=>r.remove(),700);
+  });
+});
+
+// NAV
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('scrolled',scrollY>60));
+
+// SCROLL
+function ss(e,id){e.preventDefault();document.getElementById(id)?.scrollIntoView({behavior:'smooth'});}
+
+// TOAST
+function toast(title,msg,type='info'){
+  const c=document.getElementById('tc'),t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.innerHTML=`<div class="t-title">${title}</div><div class="t-msg">${msg}</div><div class="t-bar"></div>`;
+  c.appendChild(t);setTimeout(()=>t.classList.add('show'),10);
+  setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),400);},3500);
+}
+
+// MODAL
+function openM(oid,mid){document.getElementById(oid).classList.add('open');document.getElementById(mid).classList.add('open');document.body.style.overflow='hidden';}
+function closeM(oid,mid){document.getElementById(oid).classList.remove('open');document.getElementById(mid).classList.remove('open');document.body.style.overflow='';}
+function openBook(){
+  buildTimeSlots();
+  // Set min date to today
+  const today=new Date().toISOString().split('T')[0];
+  const bdt=document.getElementById('b-dt');
+  if(bdt)bdt.min=today;
+  openM('bo','bm');
+}
+document.getElementById('bo').addEventListener('click',e=>{if(e.target===e.currentTarget)closeM('bo','bm');});
+document.getElementById('go').addEventListener('click',e=>{if(e.target===e.currentTarget)closeM('go','gm');});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeM('bo','bm');closeM('go','gm');}});
+
+// TIME SLOTS
+const bookedSlots=['10:00 AM','2:00 PM','4:30 PM'];
+const allSlots=['10:00 AM','11:00 AM','12:00 PM','1:00 PM','2:00 PM','3:00 PM','4:00 PM','4:30 PM','5:30 PM','6:30 PM','7:30 PM'];
+let selTime='';
+function buildTimeSlots(){
+  const c=document.getElementById('tSlots');if(!c)return;
+  c.innerHTML='';
+  allSlots.forEach(t=>{
+    const d=document.createElement('div');
+    const isBooked=bookedSlots.includes(t);
+    d.className='ts'+(isBooked?' booked':'');
+    d.textContent=t;
+    if(!isBooked)d.onclick=()=>selSlot(d,t);
+    c.appendChild(d);
+  });
+}
+function selSlot(el,t){
+  document.querySelectorAll('.ts').forEach(s=>s.classList.remove('sel'));
+  el.classList.add('sel');selTime=t;
+}
+
+// VALIDATION
+const ve=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+const vp=p=>p.replace(/\D/g,'').length>=10;
+function setE(id,msg){
+  const el=document.getElementById(id+'-e');if(el)el.textContent=msg;
+  const inp=document.getElementById(id);if(inp)inp.classList.toggle('inp-err',!!msg);
+}
+function clrE(...ids){ids.forEach(id=>setE(id,''));}
+
+// BOOK MODAL SUBMIT
+function submitBook(){
+  const fn=document.getElementById('b-fn').value.trim(),ln=document.getElementById('b-ln').value.trim(),ph=document.getElementById('b-ph').value.trim(),sv=document.getElementById('b-sv').value,dt=document.getElementById('b-dt').value;
+  clrE('b-fn','b-ln','b-ph','b-sv','b-dt');
+  let ok=true;
+  if(!fn){setE('b-fn','Required');ok=false;}
+  if(!ln){setE('b-ln','Required');ok=false;}
+  if(!vp(ph)){setE('b-ph','Valid phone required');ok=false;}
+  if(!sv){setE('b-sv','Please select service');ok=false;}
+  if(!dt){setE('b-dt','Please pick a date');ok=false;}
+  if(!ok)return;
+  const btn=document.getElementById('bBtn');btn.classList.add('loading');
+  setTimeout(()=>{
+    btn.classList.remove('loading');closeM('bo','bm');
+    toast('🌸 Booking Confirmed!',`We'll confirm your appointment via WhatsApp or call, ${fn}!`,'success');
+    ['b-fn','b-ln','b-ph','b-em','b-sv','b-dt','b-sr'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+    selTime='';document.querySelectorAll('.ts').forEach(s=>s.classList.remove('sel'));
+  },1800);
+}
+
+// QUICK BOOK SUBMIT
+function submitQBook(){
+  const n=document.getElementById('qb-n').value.trim(),p=document.getElementById('qb-p').value.trim(),s=document.getElementById('qb-s').value,d=document.getElementById('qb-d').value;
+  clrE('qb-n','qb-p','qb-s','qb-d');
+  let ok=true;
+  if(!n){setE('qb-n','Required');ok=false;}
+  if(!vp(p)){setE('qb-p','Valid phone required');ok=false;}
+  if(!s){setE('qb-s','Select a service');ok=false;}
+  if(!d){setE('qb-d','Pick a date');ok=false;}
+  if(!ok)return;
+  const btn=document.getElementById('qbBtn');btn.classList.add('loading');
+  setTimeout(()=>{
+    btn.classList.remove('loading');
+    toast('✅ Request Sent!',`Thanks ${n}! We'll confirm your booking within 24hrs.`,'success');
+    ['qb-n','qb-p','qb-s','qb-d','qb-t','qb-m'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  },1700);
+}
+
+// COUNTERS
+let counted=false;
+function runCounters(){
+  if(counted)return;counted=true;
+  document.querySelectorAll('[data-t]').forEach(el=>{
+    const target=parseInt(el.dataset.t);let cur=0;
+    const iv=setInterval(()=>{cur=Math.min(cur+Math.ceil(target/40),target);el.textContent=cur+(target>=100?'+':'');if(cur>=target)clearInterval(iv);},40);
+  });
+}
+
+// REVEAL
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vis');runCounters();}});
+},{threshold:0.08});
+document.querySelectorAll('.reveal,.hero-l').forEach(el=>obs.observe(el));
+
+// SOCIAL
+function socClick(e,p){if(e)e.preventDefault();toast('🔗 '+p,'Follow us on '+p+' — opening soon!','info');}
+
+// MIN DATE
+document.addEventListener('DOMContentLoaded',()=>{
+  const today=new Date().toISOString().split('T')[0];
+  ['b-dt','qb-d'].forEach(id=>{const el=document.getElementById(id);if(el)el.min=today;});
+  buildTimeSlots();
+});
+
+// WELCOME
+setTimeout(()=>toast('🌸 Welcome to Lumière!','Discover our luxury beauty services.','info'),1400);
+</script>
+</body>
+</html>

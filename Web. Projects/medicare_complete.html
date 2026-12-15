@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediCare — Online Pharmacy</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --mint:#00C896;--mint-light:#E6FAF5;--mint-dark:#009e78;
+  --navy:#0D1B2A;--slate:#3D5A73;--cream:#FAFAF7;
+  --warm-gray:#E8E8E4;--muted:#7A8A96;--white:#fff;--red:#E8415A;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--navy);overflow-x:hidden}
+
+/* TOAST */
+#toast{position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;padding:.85rem 1.4rem;border-radius:14px;
+  font-size:.88rem;font-weight:500;transform:translateY(120%);opacity:0;transition:all .35s;
+  max-width:320px;display:flex;align-items:center;gap:.6rem;pointer-events:none}
+#toast.show{transform:none;opacity:1}
+#toast.s{background:var(--navy);border-left:4px solid var(--mint);color:#fff}
+#toast.e{background:var(--navy);border-left:4px solid var(--red);color:#fff}
+
+/* OVERLAY / MODAL */
+.ov{display:none;position:fixed;inset:0;z-index:500;background:rgba(13,27,42,.55);
+  backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:1rem}
+.ov.open{display:flex}
+.modal{background:#fff;border-radius:24px;padding:2rem;width:100%;max-width:460px;
+  max-height:92vh;overflow-y:auto;animation:mIn .25s ease;position:relative}
+.modal.wide{max-width:680px}
+@keyframes mIn{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+.mc{position:absolute;top:1.2rem;right:1.2rem;background:none;border:none;font-size:1.3rem;
+  cursor:pointer;color:var(--muted);line-height:1;padding:.2rem}
+.mh{font-family:'DM Serif Display',serif;font-size:1.6rem;margin-bottom:1.4rem}
+
+/* FORM */
+.fg{margin-bottom:.9rem}
+.fg label{display:block;font-size:.78rem;font-weight:600;color:var(--slate);margin-bottom:.35rem;text-transform:uppercase;letter-spacing:.04em}
+.fg input,.fg textarea,.fg select{width:100%;padding:.7rem 1rem;border:1.5px solid var(--warm-gray);
+  border-radius:12px;font-family:'DM Sans',sans-serif;font-size:.9rem;outline:none;
+  transition:border-color .2s;background:var(--cream);color:var(--navy)}
+.fg input:focus,.fg textarea:focus,.fg select:focus{border-color:var(--mint)}
+.fg textarea{resize:vertical;min-height:80px}
+.tabs{display:flex;gap:.5rem;margin-bottom:1.4rem}
+.tab-btn{flex:1;padding:.55rem;border-radius:10px;font-size:.85rem;font-weight:600;
+  cursor:pointer;border:1.5px solid var(--warm-gray);background:var(--cream);text-align:center;transition:all .2s}
+.tab-btn.on{background:var(--mint);color:#fff;border-color:var(--mint)}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.6rem 1.3rem;border-radius:50px;
+  font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:600;cursor:pointer;border:none;
+  transition:all .2s;text-decoration:none;white-space:nowrap}
+.bp{background:var(--mint);color:#fff;box-shadow:0 4px 14px rgba(0,200,150,.3)}
+.bp:hover{background:var(--mint-dark);transform:translateY(-1px)}
+.bo{background:transparent;color:var(--navy);border:1.5px solid var(--warm-gray)}
+.bo:hover{border-color:var(--navy)}
+.br{background:var(--red);color:#fff}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
+.btn-w{width:100%;justify-content:center}
+.spin::after{content:'';display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);
+  border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;margin-left:.4rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:200;background:rgba(250,250,247,.93);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--warm-gray);
+  padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:68px;
+  animation:sD .5s ease both}
+@keyframes sD{from{transform:translateY(-100%);opacity:0}to{transform:none;opacity:1}}
+.logo{font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--navy);
+  display:flex;align-items:center;gap:.3rem;cursor:pointer;user-select:none}
+.logo b{color:var(--mint)}
+.nl{display:flex;gap:1.8rem;list-style:none}
+.nl a{text-decoration:none;color:var(--slate);font-size:.88rem;font-weight:500;
+  cursor:pointer;transition:color .2s}
+.nl a:hover{color:var(--mint-dark)}
+.na{display:flex;align-items:center;gap:.8rem}
+.ci{position:relative;cursor:pointer;background:var(--mint-light);border-radius:50%;
+  width:40px;height:40px;display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;transition:background .2s;flex-shrink:0}
+.ci:hover{background:#c7f0e6}
+.cb{position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;
+  font-size:.6rem;font-weight:800;border-radius:50%;width:18px;height:18px;
+  display:flex;align-items:center;justify-content:center;border:2px solid var(--cream)}
+
+/* HERO */
+.hero{display:grid;grid-template-columns:1fr 1fr;min-height:calc(100vh - 68px);
+  padding:0 4rem;align-items:center;gap:3rem;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;right:-8%;top:-15%;width:58%;height:130%;
+  background:radial-gradient(ellipse at 65% 45%,#e6faf5 0%,rgba(0,200,150,.07) 55%,transparent 78%);
+  border-radius:40% 60% 55% 45%/40% 45% 55% 60%;z-index:0}
+.ht{position:relative;z-index:1}
+.hbadge{display:inline-flex;align-items:center;gap:.5rem;background:var(--mint-light);
+  color:var(--mint-dark);font-size:.75rem;font-weight:700;letter-spacing:.07em;
+  text-transform:uppercase;padding:.35rem .9rem;border-radius:50px;margin-bottom:1.4rem;
+  animation:fU .6s .1s both}
+.hero h1{font-family:'DM Serif Display',serif;font-size:clamp(2.4rem,5vw,3.8rem);
+  line-height:1.1;animation:fU .6s .2s both}
+.hero h1 em{color:var(--mint);font-style:italic}
+.hsub{margin-top:1.2rem;font-size:1rem;color:var(--slate);line-height:1.7;
+  max-width:460px;animation:fU .6s .3s both}
+.ha{display:flex;gap:1rem;margin-top:2rem;flex-wrap:wrap;animation:fU .6s .4s both}
+.tr{display:flex;gap:1.8rem;margin-top:2.2rem;flex-wrap:wrap;animation:fU .6s .5s both}
+.ti{display:flex;align-items:center;gap:.4rem;font-size:.8rem;color:var(--slate)}
+.ti .ck{color:var(--mint);font-weight:700}
+@keyframes fU{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* FLOATING CARDS */
+.hv{position:relative;z-index:1;display:flex;justify-content:center;align-items:center}
+.cstack{position:relative;width:340px;height:400px}
+.fc{position:absolute;border-radius:22px;padding:1.4rem;box-shadow:0 8px 28px rgba(13,27,42,.08)}
+.fc1{width:255px;top:35px;left:25px;background:#fff;border:1.5px solid var(--warm-gray);animation:fl 4s ease-in-out infinite}
+.fc2{width:185px;top:0;right:0;background:var(--navy);color:#fff;animation:fl 4s 1s ease-in-out infinite}
+.fc3{width:160px;bottom:25px;right:15px;background:var(--mint);color:#fff;animation:fl 4s .5s ease-in-out infinite}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.fc-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;opacity:.55}
+.fc-title{font-family:'DM Serif Display',serif;font-size:1.15rem;margin:.2rem 0 .4rem}
+.fc-price{font-size:1.3rem;font-weight:700}
+.fc-tag{font-size:.7rem;background:rgba(255,255,255,.15);padding:.2rem .55rem;border-radius:50px;display:inline-block;margin-top:.3rem}
+
+/* SEARCH BAR */
+.sb-wrap{background:#fff;padding:1.3rem 4rem;border-bottom:1px solid var(--warm-gray)}
+.sb{display:flex;align-items:center;background:var(--cream);border:1.5px solid var(--warm-gray);
+  border-radius:50px;padding:.35rem .35rem .35rem 1.2rem;max-width:620px;margin:0 auto;
+  box-shadow:0 2px 10px rgba(13,27,42,.05)}
+.sb input{flex:1;border:none;outline:none;background:transparent;
+  font-family:'DM Sans',sans-serif;font-size:.93rem;color:var(--navy)}
+.sb input::placeholder{color:var(--muted)}
+
+/* SECTION */
+section{padding:4.5rem 4rem}
+.sl{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--mint-dark);margin-bottom:.5rem}
+.st{font-family:'DM Serif Display',serif;font-size:clamp(1.7rem,3vw,2.5rem);line-height:1.15}
+.ss{color:var(--slate);margin-top:.55rem;line-height:1.7;max-width:500px}
+
+/* CATEGORIES */
+.cats-sec{background:#fff}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:1rem;margin-top:2.2rem}
+.cc{display:flex;flex-direction:column;align-items:center;gap:.5rem;padding:1.4rem 1rem;
+  border-radius:18px;border:1.5px solid var(--warm-gray);cursor:pointer;
+  transition:all .2s;text-align:center;background:var(--cream)}
+.cc:hover{border-color:var(--mint);background:var(--mint-light);transform:translateY(-3px)}
+.cc-icon{font-size:2rem}
+.cc-name{font-size:.83rem;font-weight:600;color:var(--navy)}
+.cc-cnt{font-size:.72rem;color:var(--muted)}
+
+/* PRODUCTS */
+.prods-sec{background:var(--cream)}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem}
+.ftabs{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:1.3rem}
+.ftab{padding:.38rem .95rem;border-radius:50px;font-size:.8rem;font-weight:500;
+  cursor:pointer;border:1.5px solid var(--warm-gray);background:#fff;color:var(--slate);transition:all .2s}
+.ftab.on,.ftab:hover{background:var(--mint);color:#fff;border-color:var(--mint)}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:1.4rem;margin-top:1.8rem}
+.pc{background:#fff;border-radius:20px;border:1.5px solid var(--warm-gray);padding:1.15rem;
+  cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+.pc:hover{box-shadow:0 10px 28px rgba(13,27,42,.09);transform:translateY(-4px)}
+.rbadge,.obadge{position:absolute;top:.9rem;right:.9rem;font-size:.62rem;font-weight:800;
+  letter-spacing:.06em;padding:.18rem .5rem;border-radius:50px;color:#fff}
+.rbadge{background:var(--red)}
+.obadge{background:var(--mint)}
+.pimg{width:100%;aspect-ratio:1;background:var(--mint-light);border-radius:12px;
+  display:flex;align-items:center;justify-content:center;font-size:2.8rem;
+  margin-bottom:.9rem;transition:background .2s}
+.pc:hover .pimg{background:#c7f0e6}
+.pbrand{font-size:.68rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.pname{font-weight:600;font-size:.93rem;margin:.18rem 0 .4rem;color:var(--navy);line-height:1.3}
+.pdesc{font-size:.78rem;color:var(--slate);line-height:1.5;margin-bottom:.7rem}
+.pfoot{display:flex;align-items:center;justify-content:space-between}
+.pprice{font-size:1.1rem;font-weight:700}
+.pold{font-size:.77rem;color:var(--muted);font-weight:400;text-decoration:line-through;margin-left:.25rem}
+.stars{color:#F59E0B;font-size:.8rem;letter-spacing:.04em}
+.rat{display:flex;align-items:center;gap:.25rem;font-size:.75rem;color:var(--muted);margin-bottom:.55rem}
+.ab{width:34px;height:34px;border-radius:50%;background:var(--mint);color:#fff;
+  border:none;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;
+  justify-content:center;transition:all .2s;flex-shrink:0}
+.ab:hover{background:var(--mint-dark);transform:scale(1.1)}
+.loading{text-align:center;padding:3rem;color:var(--muted);font-size:.9rem}
+
+/* RX UPLOAD */
+.rx-sec{background:var(--navy);color:#fff;display:grid;grid-template-columns:1fr 1fr;
+  gap:3.5rem;align-items:center;border-radius:28px;margin:0 4rem;padding:3.5rem}
+.rx-sec .sl{color:var(--mint)}
+.rx-sec .st{color:#fff}
+.rx-sec .ss{color:#9bafc0}
+.steps{list-style:none;margin-top:1.8rem;display:flex;flex-direction:column;gap:1rem}
+.step{display:flex;align-items:flex-start;gap:.9rem}
+.snum{min-width:34px;height:34px;border-radius:50%;background:rgba(0,200,150,.14);
+  color:var(--mint);font-weight:700;font-size:.88rem;display:flex;align-items:center;
+  justify-content:center;flex-shrink:0}
+.stxt{font-size:.87rem;color:#9bafc0;line-height:1.6}
+.stxt strong{color:#fff;display:block;margin-bottom:.1rem}
+.ubox{border:2px dashed rgba(0,200,150,.28);border-radius:18px;padding:2.5rem 1.8rem;
+  text-align:center;background:rgba(0,200,150,.05);cursor:pointer;transition:all .2s}
+.ubox:hover{border-color:var(--mint);background:rgba(0,200,150,.09)}
+.ui{font-size:2.8rem;margin-bottom:.8rem}
+.ut{color:#9bafc0;font-size:.88rem;line-height:1.6}
+.ut span{color:var(--mint);font-weight:600}
+
+/* FEATURES */
+.feat-sec{background:#fff}
+.fg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:1.8rem;margin-top:2.8rem}
+.fcard{padding:1.8rem;border-radius:18px;border:1.5px solid var(--warm-gray);
+  background:var(--cream);transition:all .2s}
+.fcard:hover{border-color:var(--mint);transform:translateY(-3px)}
+.ficon{font-size:1.9rem;margin-bottom:.9rem}
+.ftitle{font-weight:700;font-size:.97rem;margin-bottom:.4rem}
+.fdesc{font-size:.85rem;color:var(--slate);line-height:1.6}
+
+/* CART MODAL */
+.ci-list{max-height:38vh;overflow-y:auto;margin-bottom:.8rem}
+.ci-row{display:flex;align-items:center;gap:.9rem;padding:.75rem 0;border-bottom:1px solid var(--warm-gray)}
+.ci-pic{width:48px;height:48px;background:var(--mint-light);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0}
+.ci-info{flex:1}
+.ci-name{font-weight:600;font-size:.86rem;line-height:1.3}
+.ci-price{font-size:.8rem;color:var(--mint-dark);font-weight:600;margin-top:.1rem}
+.qc{display:flex;align-items:center;gap:.4rem}
+.qb{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--warm-gray);
+  background:none;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.qb:hover{background:var(--mint-light)}
+.ctotal{display:flex;justify-content:space-between;font-weight:700;font-size:1.05rem;
+  padding:.9rem 0 0;border-top:2px solid var(--warm-gray)}
+.ca{display:flex;gap:.7rem;margin-top:1rem}
+
+/* CHECKOUT */
+.csteps{display:flex;gap:.5rem;margin-bottom:1.4rem}
+.cstep{flex:1;text-align:center;font-size:.75rem;font-weight:700;padding:.45rem;
+  border-radius:8px;color:var(--muted);border:1.5px solid var(--warm-gray);transition:all .2s}
+.cstep.act{background:var(--mint-light);color:var(--mint-dark);border-color:var(--mint)}
+.cstep.done{background:var(--mint);color:#fff;border-color:var(--mint)}
+
+/* AI SEARCH RESULTS */
+.ai-results{background:#fff;border:1.5px solid var(--warm-gray);border-radius:16px;
+  padding:1.2rem;margin-top:1rem;max-height:300px;overflow-y:auto;font-size:.88rem}
+.ai-product{display:flex;justify-content:space-between;align-items:center;
+  padding:.6rem 0;border-bottom:1px solid var(--warm-gray)}
+.ai-product:last-child{border:none}
+
+/* ADMIN */
+.adm-layout{display:flex;min-height:100vh}
+.adm-side{width:220px;background:var(--navy);padding:1.4rem;flex-shrink:0;min-height:100vh}
+.adm-logo{font-family:'DM Serif Display',serif;font-size:1.3rem;color:#fff;margin-bottom:1.8rem}
+.adm-logo b{color:var(--mint)}
+.adm-nav{display:flex;flex-direction:column;gap:.2rem}
+.ani{display:flex;align-items:center;gap:.6rem;padding:.65rem .9rem;border-radius:10px;
+  cursor:pointer;font-size:.85rem;color:#9bafc0;transition:all .2s}
+.ani:hover,.ani.on{background:rgba(0,200,150,.12);color:var(--mint)}
+.adm-main{flex:1;padding:2rem;background:var(--cream);overflow-y:auto}
+.adm-title{font-family:'DM Serif Display',serif;font-size:1.5rem;margin-bottom:1.5rem}
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem;margin-bottom:2rem}
+.sc{background:#fff;border-radius:14px;padding:1.2rem;border:1.5px solid var(--warm-gray)}
+.sc-icon{font-size:1.6rem;margin-bottom:.5rem}
+.sc-label{font-size:.68rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.sc-val{font-size:1.7rem;font-weight:800;color:var(--navy)}
+.sc-val.g{color:var(--mint-dark)}
+.sc-val.r{color:var(--red)}
+.tcard{background:#fff;border-radius:14px;overflow:hidden;border:1.5px solid var(--warm-gray);margin-bottom:1.5rem}
+.thead-row{display:flex;justify-content:space-between;align-items:center;padding:.9rem 1.2rem;border-bottom:1px solid var(--warm-gray)}
+table{width:100%;border-collapse:collapse}
+th{background:var(--cream);padding:.7rem 1rem;text-align:left;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--slate)}
+td{padding:.75rem 1rem;border-top:1px solid var(--warm-gray);font-size:.83rem;vertical-align:middle}
+tr:hover td{background:#f8f8f5}
+.badge{display:inline-block;padding:.18rem .6rem;border-radius:50px;font-size:.68rem;font-weight:700}
+.b-pending{background:#FEF3C7;color:#92400E}
+.b-confirmed{background:var(--mint-light);color:var(--mint-dark)}
+.b-shipped{background:#DBEAFE;color:#1E40AF}
+.b-delivered{background:#D1FAE5;color:#065F46}
+.b-cancelled,.b-rejected{background:#FEE2E2;color:#991B1B}
+.b-paid{background:#D1FAE5;color:#065F46}
+.b-unpaid{background:#FEE2E2;color:#991B1B}
+.b-approved{background:var(--mint-light);color:var(--mint-dark)}
+.b-reviewing{background:#E0F2FE;color:#0369A1}
+.isel{border:1.5px solid var(--warm-gray);border-radius:8px;padding:.28rem .5rem;
+  font-size:.78rem;outline:none;background:var(--cream);cursor:pointer}
+
+/* NEWSLETTER */
+.nl-sec{background:var(--cream);text-align:center;padding:4.5rem 2rem}
+.nl-form{display:flex;gap:.5rem;max-width:430px;margin:1.8rem auto 0;
+  background:#fff;border:1.5px solid var(--warm-gray);border-radius:50px;
+  padding:.35rem .35rem .35rem 1.1rem}
+.nl-form input{flex:1;border:none;outline:none;background:transparent;
+  font-family:'DM Sans',sans-serif;font-size:.88rem}
+
+/* FOOTER */
+footer{background:var(--navy);color:#9bafc0;padding:3rem 4rem 1.8rem}
+.fg2{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:2.5rem;margin-bottom:2.5rem}
+.fb .logo{color:#fff;font-size:1.3rem}
+.fb p{font-size:.82rem;line-height:1.7;margin-top:.7rem;max-width:240px}
+.fc-col h4{color:#fff;font-size:.83rem;font-weight:700;margin-bottom:.9rem}
+.fc-col a{display:block;font-size:.8rem;color:#9bafc0;text-decoration:none;
+  margin-bottom:.5rem;cursor:pointer;transition:color .2s}
+.fc-col a:hover{color:var(--mint)}
+.fbot{border-top:1px solid rgba(255,255,255,.08);padding-top:1.3rem;
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.7rem;font-size:.75rem}
+.hipaa{display:flex;align-items:center;gap:.35rem;color:var(--mint);font-weight:600}
+
+/* PAGES */
+.page{display:none}
+.page.active{display:block}
+#app-root.admin-mode .page.active{display:flex}
+
+/* RX STATUS */
+.rx-item{padding:.9rem;border:1.5px solid var(--warm-gray);border-radius:12px;margin-bottom:.7rem}
+.rx-item-head{display:flex;justify-content:space-between;align-items:center}
+
+/* ORDER LIST */
+.oitem{padding:.9rem;border:1.5px solid var(--warm-gray);border-radius:12px;margin-bottom:.7rem}
+.oitem-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.4rem}
+
+@media(max-width:900px){
+  nav{padding:0 1rem} .nl{display:none}
+  .hero{grid-template-columns:1fr;padding:2.5rem 1.2rem;min-height:auto}
+  .hv{display:none}
+  section{padding:3rem 1.2rem}
+  .rx-sec{grid-template-columns:1fr;margin:0;border-radius:0;padding:2.5rem 1.2rem}
+  footer{padding:2rem 1.2rem}
+  .fg2{grid-template-columns:1fr 1fr}
+  .sb-wrap{padding:1rem 1.2rem}
+}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- ══════════════ AUTH MODAL ══════════════ -->
+<div class="ov" id="m-auth">
+<div class="modal">
+  <button class="mc" onclick="CM('m-auth')">✕</button>
+  <h2 class="mh" id="auth-h">Welcome Back</h2>
+  <div class="tabs">
+    <div class="tab-btn on" id="t-login" onclick="authTab('login')">Login</div>
+    <div class="tab-btn" id="t-reg" onclick="authTab('reg')">Register</div>
+  </div>
+  <div id="f-login">
+    <div class="fg"><label>Email</label><input id="l-email" type="email" placeholder="you@email.com"></div>
+    <div class="fg"><label>Password</label><input id="l-pass" type="password" placeholder="••••••••"></div>
+    <button class="btn bp btn-w" onclick="doLogin()">Login to Account</button>
+  </div>
+  <div id="f-reg" style="display:none">
+    <div class="fg"><label>Full Name</label><input id="r-name" type="text" placeholder="John Doe"></div>
+    <div class="fg"><label>Email</label><input id="r-email" type="email" placeholder="you@email.com"></div>
+    <div class="fg"><label>Phone</label><input id="r-phone" type="tel" placeholder="+1 234 567 8900"></div>
+    <div class="fg"><label>Password (min 6)</label><input id="r-pass" type="password" placeholder="••••••••"></div>
+    <div class="fg"><label>Address</label><input id="r-addr" type="text" placeholder="City, State"></div>
+    <button class="btn bp btn-w" onclick="doReg()">Create Account</button>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════ CART MODAL ══════════════ -->
+<div class="ov" id="m-cart">
+<div class="modal">
+  <button class="mc" onclick="CM('m-cart')">✕</button>
+  <h2 class="mh">🛒 Your Cart</h2>
+  <div id="cart-body"><div class="loading">Loading cart…</div></div>
+  <div id="cart-total" style="display:none" class="ctotal">
+    <span>Total</span><span id="c-total-amt">$0.00</span>
+  </div>
+  <div class="ca">
+    <button class="btn bo" style="flex:1;justify-content:center" onclick="clearCart()">Clear</button>
+    <button class="btn bp" style="flex:1;justify-content:center" onclick="startCheckout()">Checkout →</button>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════ CHECKOUT MODAL ══════════════ -->
+<div class="ov" id="m-checkout">
+<div class="modal">
+  <button class="mc" onclick="CM('m-checkout')">✕</button>
+  <h2 class="mh">Checkout</h2>
+  <div class="csteps">
+    <div class="cstep act" id="cs1">1. Address</div>
+    <div class="cstep" id="cs2">2. Payment</div>
+    <div class="cstep" id="cs3">3. Done ✓</div>
+  </div>
+  <div id="co-step1">
+    <div class="fg"><label>Full Name</label><input id="co-name" type="text" placeholder="John Doe"></div>
+    <div class="fg"><label>Shipping Address</label><textarea id="co-addr" placeholder="123 Main St, City, State ZIP"></textarea></div>
+    <div class="fg"><label>Phone</label><input id="co-phone" type="tel" placeholder="+1 234 567 8900"></div>
+    <div class="fg"><label>Order Notes (optional)</label><input id="co-notes" type="text" placeholder="Leave at door…"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:.5rem">
+      <div>Total: <strong id="co-total">$0.00</strong></div>
+      <button class="btn bp" onclick="placeOrder()">Place Order →</button>
+    </div>
+  </div>
+  <div id="co-step2" style="display:none">
+    <div style="background:var(--mint-light);border-radius:14px;padding:1.2rem;margin-bottom:1.2rem;font-size:.88rem;color:var(--mint-dark)">
+      <strong>💳 Payment Options</strong><br><br>
+      <label style="display:flex;align-items:center;gap:.7rem;cursor:pointer;margin-bottom:.6rem">
+        <input type="radio" name="pay" value="card" checked> Credit/Debit Card (Test: 4242 4242 4242 4242)
+      </label>
+      <label style="display:flex;align-items:center;gap:.7rem;cursor:pointer;margin-bottom:.6rem">
+        <input type="radio" name="pay" value="cod"> Cash on Delivery
+      </label>
+      <label style="display:flex;align-items:center;gap:.7rem;cursor:pointer">
+        <input type="radio" name="pay" value="insurance"> Insurance Claim
+      </label>
+    </div>
+    <div id="card-fields">
+      <div class="fg"><label>Card Number</label><input id="card-num" placeholder="4242 4242 4242 4242" maxlength="19" oninput="fmtCard(this)"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem">
+        <div class="fg"><label>Expiry</label><input id="card-exp" placeholder="MM/YY" maxlength="5"></div>
+        <div class="fg"><label>CVV</label><input id="card-cvv" placeholder="123" maxlength="3"></div>
+      </div>
+    </div>
+    <button class="btn bp btn-w" id="pay-btn" onclick="confirmPayment()">🔒 Pay Now</button>
+  </div>
+  <div id="co-step3" style="display:none;text-align:center;padding:2rem 0">
+    <div style="font-size:4rem;margin-bottom:1rem">🎉</div>
+    <h3 style="font-family:'DM Serif Display',serif;font-size:1.5rem;margin-bottom:.5rem">Order Placed!</h3>
+    <p style="color:var(--slate);margin-bottom:.4rem">Your order <strong id="co-order-id"></strong> is confirmed!</p>
+    <p style="color:var(--muted);font-size:.85rem;margin-bottom:1.5rem">You'll receive updates on your registered email.</p>
+    <button class="btn bp" onclick="CM('m-checkout')">Continue Shopping</button>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════ PRODUCT DETAIL MODAL ══════════════ -->
+<div class="ov" id="m-product">
+<div class="modal wide">
+  <button class="mc" onclick="CM('m-product')">✕</button>
+  <div id="prod-detail"></div>
+</div>
+</div>
+
+<!-- ══════════════ RX STATUS MODAL ══════════════ -->
+<div class="ov" id="m-rx">
+<div class="modal">
+  <button class="mc" onclick="CM('m-rx')">✕</button>
+  <h2 class="mh">My Prescriptions</h2>
+  <div id="rx-list"></div>
+</div>
+</div>
+
+<!-- ══════════════ MY ORDERS MODAL ══════════════ -->
+<div class="ov" id="m-orders">
+<div class="modal wide">
+  <button class="mc" onclick="CM('m-orders')">✕</button>
+  <h2 class="mh">📦 My Orders</h2>
+  <div id="orders-list"></div>
+</div>
+</div>
+
+<!-- ══════════════ AI CHAT MODAL ══════════════ -->
+<div class="ov" id="m-chat">
+<div class="modal wide">
+  <button class="mc" onclick="CM('m-chat')">✕</button>
+  <h2 class="mh">💬 Ask Our AI Pharmacist</h2>
+  <div id="chat-msgs" style="max-height:320px;overflow-y:auto;background:var(--cream);border-radius:14px;padding:1rem;margin-bottom:1rem;min-height:120px;font-size:.88rem;line-height:1.7"></div>
+  <div style="display:flex;gap:.5rem">
+    <input id="chat-input" type="text" placeholder="Ask about any medication, side effects, dosage…"
+      style="flex:1;border:1.5px solid var(--warm-gray);border-radius:50px;padding:.6rem 1.1rem;font-family:'DM Sans',sans-serif;font-size:.88rem;outline:none"
+      onkeydown="if(event.key==='Enter')sendChat()">
+    <button class="btn bp" onclick="sendChat()">Send</button>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MAIN WEBSITE
+══════════════════════════════════════════ -->
+<div id="main-site">
+
+<!-- NAV -->
+<nav>
+  <div class="logo" onclick="scrollTop()">Medi<b>Care</b></div>
+  <ul class="nl">
+    <li><a onclick="scrollTo2('prods-sec')">Shop</a></li>
+    <li><a onclick="scrollTo2('rx-wrap')">Prescriptions</a></li>
+    <li><a onclick="openOrders()">My Orders</a></li>
+    <li><a onclick="OM('m-chat')">AI Pharmacist</a></li>
+    <li><a onclick="openAdmin()" style="color:var(--mint-dark);font-weight:700">Admin</a></li>
+  </ul>
+  <div class="na">
+    <div id="nav-auth">
+      <button class="btn bo" style="margin-right:.4rem" onclick="OM('m-auth')">Sign In</button>
+      <button class="btn bp" onclick="OM('m-auth')">Join Free</button>
+    </div>
+    <div id="nav-user" style="display:none;align-items:center;gap:.6rem">
+      <span id="nav-uname" style="font-size:.85rem;font-weight:600;color:var(--slate)"></span>
+      <button class="btn bo" style="font-size:.78rem;padding:.4rem .85rem" onclick="logout()">Logout</button>
+    </div>
+    <div class="ci" onclick="openCart()">🛒<span class="cb" id="cart-cnt">0</span></div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="ht">
+    <div class="hbadge">🏥 Licensed & Verified Pharmacy</div>
+    <h1>Healthcare,<br><em>delivered</em> to<br>your door.</h1>
+    <p class="hsub">Prescriptions, vitamins, and wellness essentials — verified by licensed pharmacists, shipped fast.</p>
+    <div class="ha">
+      <button class="btn bp" style="font-size:.95rem;padding:.75rem 1.8rem" onclick="scrollTo2('prods-sec')">Shop Now</button>
+      <button class="btn bo" style="font-size:.95rem;padding:.75rem 1.8rem" onclick="scrollTo2('rx-wrap')">Upload Prescription</button>
+    </div>
+    <div class="tr">
+      <div class="ti"><span class="ck">✓</span>Board-certified pharmacists</div>
+      <div class="ti"><span class="ck">✓</span>Free shipping over $30</div>
+      <div class="ti"><span class="ck">✓</span>HIPAA compliant</div>
+    </div>
+  </div>
+  <div class="hv">
+    <div class="cstack">
+      <div class="fc fc1">
+        <div style="font-size:2.4rem;margin-bottom:.7rem">💊</div>
+        <div class="fc-label">Best Seller</div>
+        <div class="fc-title">Vitamin D3 5000 IU</div>
+        <div class="fc-price">$12.99</div>
+        <div style="font-size:.75rem;color:var(--muted);margin-top:.4rem">⭐⭐⭐⭐⭐ 2,419 reviews</div>
+      </div>
+      <div class="fc fc2">
+        <div style="font-size:2rem;margin-bottom:.6rem">📦</div>
+        <div class="fc-label" style="color:rgba(255,255,255,.5)">Free Delivery</div>
+        <div class="fc-title">2–3 Days</div>
+        <div class="fc-tag">On all Rx orders</div>
+      </div>
+      <div class="fc fc3">
+        <div style="font-size:1.7rem;margin-bottom:.4rem">🛡️</div>
+        <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em">HIPAA Safe</div>
+        <div style="font-size:.82rem;margin-top:.2rem;opacity:.85">Encrypted</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SEARCH -->
+<div class="sb-wrap">
+  <div class="sb">
+    <input id="search-inp" type="text" placeholder="Search medicines, vitamins, skincare…" onkeydown="if(event.key==='Enter')doSearch()">
+    <button class="btn bp" style="border-radius:50px" onclick="doSearch()">🔍 Search</button>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<section class="cats-sec">
+  <div class="sl">Browse</div>
+  <div class="st">Shop by Category</div>
+  <div class="cg" id="cat-grid">
+    <div class="loading" style="grid-column:1/-1">Loading…</div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="prods-sec" id="prods-sec">
+  <div class="ph">
+    <div><div class="sl">Featured</div><div class="st">Top Products</div></div>
+    <button class="btn bo" onclick="loadMoreProds()">View All →</button>
+  </div>
+  <div class="ftabs">
+    <div class="ftab on" onclick="filterProds(null,this)">All</div>
+    <div class="ftab" onclick="filterProds('prescriptions',this)">Prescriptions</div>
+    <div class="ftab" onclick="filterProds('vitamins',this)">Vitamins</div>
+    <div class="ftab" onclick="filterProds('skincare',this)">Skincare</div>
+    <div class="ftab" onclick="filterProds('medical-devices',this)">Devices</div>
+  </div>
+  <div class="pg" id="prod-grid">
+    <div class="loading" style="grid-column:1/-1">Loading products…</div>
+  </div>
+</section>
+
+<!-- RX UPLOAD -->
+<div id="rx-wrap" style="padding:0 0 4rem;background:var(--cream)">
+<div class="rx-sec">
+  <div>
+    <div class="sl">Upload Rx</div>
+    <div class="st">Have a prescription?</div>
+    <p class="ss">Pharmacists review every prescription within 2 hours. Upload digitally — get your meds delivered.</p>
+    <ol class="steps">
+      <li class="step"><div class="snum">1</div><div class="stxt"><strong>Upload your prescription</strong>Photo, PDF, or from your doctor.</div></li>
+      <li class="step"><div class="snum">2</div><div class="stxt"><strong>Pharmacist review</strong>Verified within 2 hours.</div></li>
+      <li class="step"><div class="snum">3</div><div class="stxt"><strong>Delivered to you</strong>Free 2–3 day shipping.</div></li>
+    </ol>
+  </div>
+  <div>
+    <input type="file" id="rx-file" accept=".jpg,.jpeg,.png,.pdf" style="display:none" onchange="rxPreview(this)">
+    <div class="ubox" onclick="document.getElementById('rx-file').click()">
+      <div class="ui">📋</div>
+      <p class="ut">Drag & drop, or <span>browse files</span></p>
+      <p style="font-size:.72rem;color:rgba(255,255,255,.25);margin-top:.6rem">JPG, PNG, PDF • Max 10MB</p>
+      <div id="rx-fname" style="margin-top:.6rem;font-size:.82rem;color:var(--mint);font-weight:600"></div>
+    </div>
+    <div style="display:flex;gap:.7rem;margin-top:1rem">
+      <button class="btn bp" style="flex:1;justify-content:center" id="rx-up-btn" onclick="uploadRx()">Upload Now</button>
+      <button class="btn bo" style="border-color:rgba(255,255,255,.15);color:#9bafc0" onclick="viewRxStatus()">My Rx Status</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- FEATURES -->
+<section class="feat-sec">
+  <div style="text-align:center">
+    <div class="sl" style="text-align:center">Why MediCare</div>
+    <div class="st" style="text-align:center">Healthcare you can trust</div>
+  </div>
+  <div class="fg-grid">
+    <div class="fcard"><div class="ficon">🛡️</div><div class="ftitle">Licensed Pharmacists</div><p class="fdesc">Every order reviewed by a board-certified pharmacist before dispatch.</p></div>
+    <div class="fcard"><div class="ficon">🚚</div><div class="ftitle">Free Fast Delivery</div><p class="fdesc">Free 2–3 day shipping on orders over $30. Same-day in select cities.</p></div>
+    <div class="fcard"><div class="ficon">🔒</div><div class="ftitle">HIPAA Compliant</div><p class="fdesc">End-to-end encryption on all sensitive health data and transactions.</p></div>
+    <div class="fcard"><div class="ficon">💬</div><div class="ftitle">AI Pharmacist 24/7</div><p class="fdesc">Ask our AI pharmacist any question about medications, interactions, dosage.</p></div>
+    <div class="fcard"><div class="ficon">💰</div><div class="ftitle">Lowest Price Guarantee</div><p class="fdesc">We match or beat any licensed pharmacy price. No hidden fees.</p></div>
+    <div class="fcard"><div class="ficon">🔄</div><div class="ftitle">Auto-Refills</div><p class="fdesc">Set up automatic refills so you never run out of your medications.</p></div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="nl-sec">
+  <div class="sl" style="text-align:center">Stay Healthy</div>
+  <div class="st" style="text-align:center">Health tips & exclusive offers</div>
+  <p style="color:var(--slate);margin-top:.5rem;font-size:.9rem">Expert pharmacist advice + deals in your inbox.</p>
+  <div class="nl-form">
+    <input id="nl-email" type="email" placeholder="your@email.com">
+    <button class="btn bp" onclick="subscribe()">Subscribe</button>
+  </div>
+  <p style="font-size:.73rem;color:var(--muted);margin-top:.7rem">No spam. Unsubscribe anytime. 🔒</p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="fg2">
+    <div class="fb">
+      <div class="logo">Medi<b>Care</b></div>
+      <p>Licensed online pharmacy delivering quality healthcare. NABP verified. HIPAA compliant.</p>
+    </div>
+    <div class="fc-col">
+      <h4>Shop</h4>
+      <a onclick="filterProds('prescriptions')">Prescriptions</a>
+      <a onclick="filterProds('vitamins')">Vitamins</a>
+      <a onclick="filterProds('medical-devices')">Medical Devices</a>
+      <a onclick="filterProds('skincare')">Skincare</a>
+      <a onclick="filterProds('health-tests')">Lab Tests</a>
+    </div>
+    <div class="fc-col">
+      <h4>Support</h4>
+      <a onclick="OM('m-chat')">AI Pharmacist</a>
+      <a onclick="openOrders()">Order Status</a>
+      <a onclick="viewRxStatus()">My Prescriptions</a>
+      <a>Returns & Refunds</a>
+      <a>FAQ</a>
+    </div>
+    <div class="fc-col">
+      <h4>Account</h4>
+      <a onclick="OM('m-auth')">Sign In / Register</a>
+      <a onclick="openOrders()">My Orders</a>
+      <a onclick="viewRxStatus()">My Rx Status</a>
+      <a onclick="openAdmin()" style="color:var(--mint)">Admin Panel</a>
+    </div>
+  </div>
+  <div class="fbot">
+    <span>© 2026 MediCare Inc. All rights reserved.</span>
+    <span class="hipaa">🛡️ HIPAA Compliant · NABP Verified · 50 States</span>
+  </div>
+</footer>
+</div><!-- /main-site -->
+
+<!-- ══════════════════════════════════════════
+     ADMIN PANEL (hidden by default)
+══════════════════════════════════════════ -->
+<div id="admin-panel" style="display:none">
+  <!-- ADMIN LOGIN -->
+  <div id="adm-login" style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--navy)">
+    <div style="background:#fff;border-radius:24px;padding:2.5rem;width:100%;max-width:360px;text-align:center">
+      <div style="font-size:3rem;margin-bottom:.5rem">🏥</div>
+      <h2 style="font-family:'DM Serif Display',serif;font-size:1.7rem;margin-bottom:.3rem">Admin Login</h2>
+      <p style="color:var(--slate);font-size:.85rem;margin-bottom:1.5rem">MediCare Dashboard</p>
+      <div class="fg"><label>Email</label><input id="a-email" type="email" value="admin@medicare.com"></div>
+      <div class="fg"><label>Password</label><input id="a-pass" type="password" value="Admin@1234"></div>
+      <button class="btn bp btn-w" style="padding:.8rem;font-size:.95rem;border-radius:12px" onclick="adminLogin()">Login to Dashboard</button>
+      <button class="btn bo btn-w" style="margin-top:.6rem" onclick="closeAdmin()">← Back to Site</button>
+    </div>
+  </div>
+  <!-- ADMIN DASHBOARD -->
+  <div id="adm-dash" style="display:none" class="adm-layout">
+    <div class="adm-side">
+      <div class="adm-logo">Medi<b>Care</b></div>
+      <div class="adm-nav">
+        <div class="ani on" onclick="admPage('overview')">📊 Overview</div>
+        <div class="ani" onclick="admPage('orders')">📦 Orders</div>
+        <div class="ani" onclick="admPage('products')">💊 Products</div>
+        <div class="ani" onclick="admPage('rx')">📋 Prescriptions <span id="rx-badge" style="background:var(--red);color:#fff;border-radius:50px;padding:.1rem .45rem;font-size:.62rem;margin-left:auto"></span></div>
+        <div class="ani" onclick="admPage('users')">👥 Users</div>
+        <div class="ani" onclick="admPage('inventory')">📦 Inventory</div>
+        <div class="ani" style="margin-top:2rem" onclick="closeAdmin()">← Back to Site</div>
+        <div class="ani" onclick="adminLogout()">🚪 Logout</div>
+      </div>
+    </div>
+    <div class="adm-main">
+      <!-- OVERVIEW -->
+      <div id="adm-overview">
+        <div class="adm-title">Dashboard Overview</div>
+        <div class="sg" id="adm-stats"><div class="loading">Loading…</div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem">
+          <div class="tcard">
+            <div class="thead-row"><strong>Recent Orders</strong><button class="btn bo" style="font-size:.75rem;padding:.3rem .8rem" onclick="admPage('orders')">All</button></div>
+            <table><thead><tr><th>ID</th><th>Customer</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody id="adm-recent-orders"></tbody></table>
+          </div>
+          <div class="tcard">
+            <div class="thead-row"><strong>Top Selling Products</strong></div>
+            <table><thead><tr><th>Product</th><th>Units</th><th>Revenue</th></tr></thead>
+            <tbody id="adm-top-prods"></tbody></table>
+          </div>
+        </div>
+      </div>
+      <!-- ORDERS -->
+      <div id="adm-orders" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:.7rem">
+          <div class="adm-title" style="margin:0">All Orders</div>
+          <select class="isel" onchange="loadAdmOrders(this.value)" style="padding:.5rem 1rem">
+            <option value="">All Statuses</option>
+            <option>pending</option><option>confirmed</option><option>processing</option>
+            <option>shipped</option><option>delivered</option><option>cancelled</option>
+          </select>
+        </div>
+        <div class="tcard">
+          <table><thead><tr><th>#</th><th>Customer</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th><th>Update</th></tr></thead>
+          <tbody id="adm-orders-body"></tbody></table>
+        </div>
+      </div>
+      <!-- PRODUCTS -->
+      <div id="adm-products" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+          <div class="adm-title" style="margin:0">Products</div>
+          <button class="btn bp" onclick="toggleAddProd()">+ Add Product</button>
+        </div>
+        <div id="add-prod-form" style="display:none;background:#fff;border-radius:14px;padding:1.4rem;border:1.5px solid var(--warm-gray);margin-bottom:1.2rem">
+          <h3 style="font-weight:700;margin-bottom:1rem">New Product</h3>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem">
+            <div class="fg"><label>Name*</label><input id="np-name" type="text"></div>
+            <div class="fg"><label>Brand</label><input id="np-brand" type="text"></div>
+            <div class="fg"><label>Price*</label><input id="np-price" type="number" step="0.01"></div>
+            <div class="fg"><label>Old Price</label><input id="np-old" type="number" step="0.01"></div>
+            <div class="fg"><label>Stock</label><input id="np-stock" type="number" value="0"></div>
+            <div class="fg"><label>Requires Rx?</label>
+              <select id="np-rx"><option value="0">No (OTC)</option><option value="1">Yes (Rx)</option></select>
+            </div>
+            <div class="fg" style="grid-column:1/-1"><label>Description</label><input id="np-desc" type="text"></div>
+          </div>
+          <div style="display:flex;gap:.7rem;margin-top:.3rem">
+            <button class="btn bp" onclick="saveNewProd()">Save Product</button>
+            <button class="btn bo" onclick="toggleAddProd()">Cancel</button>
+          </div>
+        </div>
+        <div class="tcard">
+          <table><thead><tr><th>Name</th><th>Brand</th><th>Price</th><th>Stock</th><th>Rx</th><th>Action</th></tr></thead>
+          <tbody id="adm-prods-body"></tbody></table>
+        </div>
+      </div>
+      <!-- PRESCRIPTIONS -->
+      <div id="adm-rx" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:.7rem">
+          <div class="adm-title" style="margin:0">Prescriptions</div>
+          <select class="isel" onchange="loadAdmRx(this.value)" style="padding:.5rem 1rem">
+            <option value="pending">Pending Review</option>
+            <option value="reviewing">Under Review</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+        <div class="tcard">
+          <table><thead><tr><th>ID</th><th>Patient</th><th>File</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="adm-rx-body"></tbody></table>
+        </div>
+      </div>
+      <!-- USERS -->
+      <div id="adm-users" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+          <div class="adm-title" style="margin:0">Users</div>
+          <input type="text" placeholder="Search…" oninput="filterAdmUsers(this.value)"
+            style="border:1.5px solid var(--warm-gray);border-radius:50px;padding:.45rem .9rem;font-size:.83rem;outline:none;width:200px;background:var(--cream)">
+        </div>
+        <div class="tcard">
+          <table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Address</th><th>Joined</th><th>Action</th></tr></thead>
+          <tbody id="adm-users-body"></tbody></table>
+        </div>
+      </div>
+      <!-- INVENTORY -->
+      <div id="adm-inventory" style="display:none">
+        <div class="adm-title">Inventory</div>
+        <div id="low-stock-warn" style="display:none;background:#FEF3C7;border-radius:12px;padding:.9rem 1.2rem;margin-bottom:1rem;color:#92400E;font-size:.88rem;font-weight:600"></div>
+        <div class="tcard">
+          <table><thead><tr><th>Product</th><th>Current Stock</th><th>Update Stock</th></tr></thead>
+          <tbody id="adm-inv-body"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FLOATING AI CHAT BUTTON -->
+<button onclick="OM('m-chat')" style="position:fixed;bottom:1.5rem;left:1.5rem;z-index:300;
+  background:var(--mint);color:#fff;border:none;border-radius:50px;padding:.7rem 1.3rem;
+  font-family:'DM Sans',sans-serif;font-weight:600;font-size:.85rem;cursor:pointer;
+  box-shadow:0 4px 16px rgba(0,200,150,.4);display:flex;align-items:center;gap:.4rem;
+  transition:all .2s" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='none'">
+  💬 AI Pharmacist
+</button>
+
+<script>
+// ════════════════════════════════════════════════════════
+//  STATE  (everything lives in localStorage — no server!)
+// ════════════════════════════════════════════════════════
+const ST = {
+  get users(){ return JSON.parse(localStorage.getItem('mc_users')||'[]') },
+  set users(v){ localStorage.setItem('mc_users',JSON.stringify(v)) },
+  get products(){ return JSON.parse(localStorage.getItem('mc_prods')||'[]') },
+  set products(v){ localStorage.setItem('mc_prods',JSON.stringify(v)) },
+  get orders(){ return JSON.parse(localStorage.getItem('mc_orders')||'[]') },
+  set orders(v){ localStorage.setItem('mc_orders',JSON.stringify(v)) },
+  get prescriptions(){ return JSON.parse(localStorage.getItem('mc_rx')||'[]') },
+  set prescriptions(v){ localStorage.setItem('mc_rx',JSON.stringify(v)) },
+  get cart(){ return JSON.parse(localStorage.getItem('mc_cart')||'[]') },
+  set cart(v){ localStorage.setItem('mc_cart',JSON.stringify(v)) },
+  get currentUser(){ return JSON.parse(localStorage.getItem('mc_user')||'null') },
+  set currentUser(v){ localStorage.setItem('mc_user',v?JSON.stringify(v):'null') },
+  get newsletter(){ return JSON.parse(localStorage.getItem('mc_nl')||'[]') },
+  set newsletter(v){ localStorage.setItem('mc_nl',JSON.stringify(v)) },
+};
+
+// ── SEED PRODUCTS ────────────────────────────────────
+function seedProducts(){
+  if(ST.products.length) return;
+  ST.products = [
+    {id:1,name:'Aspirin 325mg (100 tablets)',brand:'Bayer',desc:'Pain relief & heart health support. Coated for gentle digestion.',price:8.49,old:11.99,stock:500,cat:'prescriptions',rx:false,emoji:'🩸',rating:4.8,reviews:1204},
+    {id:2,name:'Vitamin D3 5000 IU',brand:'Nature Made',desc:'Supports bone strength, immune health, and mood regulation.',price:12.99,old:null,stock:800,cat:'vitamins',rx:false,emoji:'☀️',rating:4.9,reviews:2419},
+    {id:3,name:'Metformin 500mg (30 tablets)',brand:'Generic',desc:'Type 2 diabetes management. Prescription required.',price:9.00,old:null,stock:300,cat:'prescriptions',rx:true,emoji:'💙',rating:4.5,reviews:876},
+    {id:4,name:'Magnesium Glycinate 400mg',brand:'NOW Foods',desc:'Sleep quality, muscle relaxation, and stress relief support.',price:19.95,old:24.00,stock:600,cat:'vitamins',rx:false,emoji:'💚',rating:4.7,reviews:3101},
+    {id:5,name:'Blood Pressure Monitor',brand:'Omron',desc:'Clinically validated upper arm BP monitor with Bluetooth sync.',price:49.99,old:null,stock:150,cat:'medical-devices',rx:false,emoji:'🩺',rating:4.9,reviews:5602},
+    {id:6,name:'Hydro Boost Moisturizer',brand:'Neutrogena',desc:'Hyaluronic acid gel-cream for all-day deep hydration.',price:22.49,old:28.00,stock:400,cat:'skincare',rx:false,emoji:'🌊',rating:4.6,reviews:987},
+    {id:7,name:'Omega-3 Fish Oil 1000mg',brand:'Nordic Naturals',desc:'Heart & brain support. Lemon flavor, no fishy aftertaste.',price:34.00,old:null,stock:350,cat:'vitamins',rx:false,emoji:'🐟',rating:4.8,reviews:4520},
+    {id:8,name:'Sertraline 50mg (30 tablets)',brand:'Generic',desc:'SSRI antidepressant for depression & anxiety. Rx required.',price:14.00,old:null,stock:200,cat:'prescriptions',rx:true,emoji:'💜',rating:4.4,reviews:634},
+    {id:9,name:'At-Home Blood Test Kit',brand:'EverlyWell',desc:'Comprehensive full blood panel. Results in 5 days.',price:79.00,old:null,stock:120,cat:'health-tests',rx:false,emoji:'🧪',rating:4.7,reviews:1203},
+    {id:10,name:'Baby Vitamin D Drops',brand:'Enfamil',desc:'400 IU vitamin D drops specially formulated for infants.',price:11.99,old:null,stock:300,cat:'baby-mom',rx:false,emoji:'👶',rating:4.8,reviews:2210},
+    {id:11,name:'Whey Protein Isolate',brand:'Optimum Nutrition',desc:'25g protein per serving. Chocolate flavor. Post-workout recovery.',price:54.99,old:64.99,stock:200,cat:'sports-nutrition',rx:false,emoji:'💪',rating:4.6,reviews:8821},
+    {id:12,name:'Melatonin 5mg',brand:'Natrol',desc:'Drug-free sleep aid. Fast dissolve strawberry flavor.',price:7.99,old:null,stock:650,cat:'mental-wellness',rx:false,emoji:'🌙',rating:4.5,reviews:5430},
+  ];
+}
+seedProducts();
+
+// ── SEED ADMIN USER ──────────────────────────────────
+function seedAdmin(){
+  const users = ST.users;
+  if(!users.find(u=>u.email==='admin@medicare.com')){
+    users.push({id:'admin',name:'Admin',email:'admin@medicare.com',password:'Admin@1234',role:'admin',phone:'',address:''});
+    ST.users = users;
+  }
+}
+seedAdmin();
+
+// ════════════════════════════════════════════════════
+//  HELPERS
+// ════════════════════════════════════════════════════
+function toast(msg,type='s'){
+  const t=document.getElementById('toast');
+  t.textContent=(type==='s'?'✅ ':'❌ ')+msg;
+  t.className='show '+type;
+  clearTimeout(t._t);
+  t._t=setTimeout(()=>t.className='',3200);
+}
+function OM(id){document.getElementById(id).classList.add('open')}
+function CM(id){document.getElementById(id).classList.remove('open')}
+function scrollTop(){window.scrollTo({top:0,behavior:'smooth'})}
+function scrollTo2(id){document.getElementById(id)?.scrollIntoView({behavior:'smooth'})}
+function stars(r){const n=Math.round(r);return'★'.repeat(n)+'☆'.repeat(5-n)}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2)}
+function fmt(n){return'$'+parseFloat(n).toFixed(2)}
+
+// ════════════════════════════════════════════════════
+//  AUTH
+// ════════════════════════════════════════════════════
+function authTab(t){
+  document.getElementById('t-login').classList.toggle('on',t==='login');
+  document.getElementById('t-reg').classList.toggle('on',t==='reg');
+  document.getElementById('f-login').style.display=t==='login'?'':'none';
+  document.getElementById('f-reg').style.display=t==='reg'?'':'none';
+  document.getElementById('auth-h').textContent=t==='login'?'Welcome Back':'Create Account';
+}
+function doLogin(){
+  const email=document.getElementById('l-email').value.trim();
+  const pass=document.getElementById('l-pass').value;
+  if(!email||!pass){toast('Fill all fields','e');return;}
+  const user=ST.users.find(u=>u.email===email&&u.password===pass);
+  if(!user){toast('Invalid email or password','e');return;}
+  ST.currentUser=user;
+  updateNavAuth(user);
+  CM('m-auth');
+  toast(`Welcome back, ${user.name}!`);
+  updateCartBadge();
+}
+function doReg(){
+  const name=document.getElementById('r-name').value.trim();
+  const email=document.getElementById('r-email').value.trim();
+  const pass=document.getElementById('r-pass').value;
+  const phone=document.getElementById('r-phone').value.trim();
+  const addr=document.getElementById('r-addr').value.trim();
+  if(!name||!email||!pass){toast('Fill required fields','e');return;}
+  if(pass.length<6){toast('Password min 6 characters','e');return;}
+  if(ST.users.find(u=>u.email===email)){toast('Email already registered','e');return;}
+  const user={id:uid(),name,email,password:pass,phone,address:addr,role:'customer'};
+  const users=ST.users; users.push(user); ST.users=users;
+  ST.currentUser=user;
+  updateNavAuth(user);
+  CM('m-auth');
+  toast(`Account created! Welcome, ${name}!`);
+}
+function logout(){
+  ST.currentUser=null;
+  updateNavAuth(null);
+  toast('Logged out.');
+}
+function updateNavAuth(user){
+  document.getElementById('nav-auth').style.display=user?'none':'flex';
+  const nu=document.getElementById('nav-user');
+  nu.style.display=user?'flex':'none';
+  if(user) document.getElementById('nav-uname').textContent='👤 '+user.name.split(' ')[0];
+}
+
+// ════════════════════════════════════════════════════
+//  CATEGORIES
+// ════════════════════════════════════════════════════
+const CATS=[
+  {slug:'prescriptions',icon:'💊',name:'Prescriptions'},
+  {slug:'vitamins',icon:'🌿',name:'Vitamins'},
+  {slug:'medical-devices',icon:'🩺',name:'Medical Devices'},
+  {slug:'skincare',icon:'🧴',name:'Skincare'},
+  {slug:'mental-wellness',icon:'🧠',name:'Mental Wellness'},
+  {slug:'sports-nutrition',icon:'🏃',name:'Sports & Nutrition'},
+  {slug:'baby-mom',icon:'👶',name:'Baby & Mom'},
+  {slug:'health-tests',icon:'🧪',name:'Health Tests'},
+];
+function renderCats(){
+  document.getElementById('cat-grid').innerHTML=CATS.map(c=>{
+    const cnt=ST.products.filter(p=>p.cat===c.slug&&p.active!==false).length;
+    return`<div class="cc" onclick="filterProds('${c.slug}')">
+      <span class="cc-icon">${c.icon}</span>
+      <span class="cc-name">${c.name}</span>
+      <span class="cc-cnt">${cnt}+ items</span>
+    </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════════
+//  PRODUCTS
+// ════════════════════════════════════════════════════
+let currentCat=null,currentPage=1,currentSearch='';
+
+function renderProducts(prods){
+  const g=document.getElementById('prod-grid');
+  if(!prods.length){g.innerHTML='<p style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--muted)">No products found.</p>';return;}
+  g.innerHTML=prods.map(p=>`
+    <div class="pc" onclick="openProd(${p.id})">
+      <div class="${p.rx?'rbadge':'obadge'}">${p.rx?'Rx':'OTC'}</div>
+      <div class="pimg">${p.emoji||'💊'}</div>
+      <div class="pbrand">${p.brand}</div>
+      <div class="pname">${p.name}</div>
+      <div class="rat"><span class="stars">${stars(p.rating)}</span>${p.rating} (${p.reviews.toLocaleString()})</div>
+      <div class="pdesc">${p.desc.substring(0,68)}…</div>
+      <div class="pfoot">
+        <div class="pprice">${fmt(p.price)}${p.old?`<span class="pold">${fmt(p.old)}</span>`:''}</div>
+        <button class="ab" onclick="event.stopPropagation();addCart(${p.id})">+</button>
+      </div>
+    </div>
+  `).join('');
+  // animate in
+  setTimeout(()=>{
+    document.querySelectorAll('.pc').forEach((el,i)=>{
+      el.style.opacity=0;el.style.transform='translateY(14px)';
+      setTimeout(()=>{el.style.transition='all .35s ease';el.style.opacity=1;el.style.transform='none';},i*50);
+    });
+  },10);
+}
+
+function loadProds(cat=null,page=1,search=''){
+  let prods=ST.products.filter(p=>p.active!==false);
+  if(cat) prods=prods.filter(p=>p.cat===cat);
+  if(search) prods=prods.filter(p=>p.name.toLowerCase().includes(search)||p.brand.toLowerCase().includes(search)||p.desc.toLowerCase().includes(search));
+  currentCat=cat; currentPage=page; currentSearch=search;
+  const perPage=8;
+  const slice=prods.slice(0,page*perPage);
+  renderProducts(slice);
+}
+
+function filterProds(cat,el){
+  document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('on'));
+  if(el) el.classList.add('on');
+  scrollTo2('prods-sec');
+  loadProds(cat);
+}
+function loadMoreProds(){loadProds(currentCat,currentPage+1,currentSearch)}
+function doSearch(){const q=document.getElementById('search-inp').value.trim().toLowerCase();scrollTo2('prods-sec');loadProds(null,1,q);}
+
+function openProd(id){
+  const p=ST.products.find(x=>x.id===id);
+  if(!p) return;
+  document.getElementById('prod-detail').innerHTML=`
+    <div style="display:flex;gap:1.5rem;flex-wrap:wrap">
+      <div style="width:110px;height:110px;background:var(--mint-light);border-radius:16px;
+        display:flex;align-items:center;justify-content:center;font-size:3.2rem;flex-shrink:0">${p.emoji||'💊'}</div>
+      <div style="flex:1;min-width:200px">
+        <div class="${p.rx?'rbadge':'obadge'}" style="position:static;display:inline-block;margin-bottom:.5rem">${p.rx?'Rx Required':'OTC'}</div>
+        <div style="font-size:.72rem;color:var(--muted);font-weight:600;text-transform:uppercase">${p.brand}</div>
+        <h3 style="font-family:'DM Serif Display',serif;font-size:1.4rem;margin:.2rem 0">${p.name}</h3>
+        <div class="rat"><span class="stars">${stars(p.rating)}</span>${p.rating} (${p.reviews.toLocaleString()} reviews)</div>
+        <p style="color:var(--slate);font-size:.88rem;line-height:1.65;margin:.5rem 0">${p.desc}</p>
+        <div style="font-size:1.5rem;font-weight:700;margin:.8rem 0">${fmt(p.price)}${p.old?`<span style="font-size:.9rem;color:var(--muted);text-decoration:line-through;margin-left:.5rem">${fmt(p.old)}</span>`:''}</div>
+        <div style="display:flex;gap:.8rem;align-items:center">
+          <button class="btn bp" onclick="addCart(${p.id});CM('m-product')">🛒 Add to Cart</button>
+          <span style="font-size:.8rem;color:${p.stock>20?'var(--mint-dark)':'var(--red)'}">
+            ${p.stock>0?`✅ ${p.stock} in stock`:'❌ Out of stock'}
+          </span>
+        </div>
+      </div>
+    </div>
+    ${p.rx?`<div style="background:#FEF3C7;border-radius:12px;padding:.9rem 1rem;margin-top:1.2rem;font-size:.85rem;color:#92400E">
+      ⚠️ <strong>Prescription Required.</strong> Please upload your prescription before ordering this medication.
+      <button class="btn" style="background:#92400E;color:#fff;font-size:.75rem;padding:.3rem .8rem;margin-left:.5rem;border-radius:50px" onclick="CM('m-product');scrollTo2('rx-wrap')">Upload Rx</button>
+    </div>`:''}
+    <div style="margin-top:1.5rem">
+      <div style="font-weight:700;margin-bottom:.8rem">Leave a Review</div>
+      <div style="display:flex;gap:.5rem;margin-bottom:.6rem" id="star-pick">
+        ${[1,2,3,4,5].map(n=>`<span style="font-size:1.5rem;cursor:pointer;color:#ddd" data-n="${n}" onclick="pickStar(${n})" onmouseover="hoverStar(${n})" onmouseout="unhoverStar()">★</span>`).join('')}
+      </div>
+      <div style="display:flex;gap:.5rem">
+        <input id="rev-txt" type="text" placeholder="Your experience…" style="flex:1;border:1.5px solid var(--warm-gray);border-radius:10px;padding:.5rem .8rem;font-size:.85rem;outline:none;background:var(--cream)">
+        <button class="btn bp" onclick="submitReview(${p.id})">Submit</button>
+      </div>
+    </div>
+  `;
+  OM('m-product');
+}
+let pickedStar=0;
+function pickStar(n){pickedStar=n;document.querySelectorAll('#star-pick span').forEach((s,i)=>s.style.color=i<n?'#F59E0B':'#ddd')}
+function hoverStar(n){document.querySelectorAll('#star-pick span').forEach((s,i)=>s.style.color=i<n?'#F59E0B':'#ddd')}
+function unhoverStar(){document.querySelectorAll('#star-pick span').forEach((s,i)=>s.style.color=i<pickedStar?'#F59E0B':'#ddd')}
+function submitReview(pid){
+  if(!pickedStar){toast('Please select a star rating','e');return;}
+  const prods=ST.products;
+  const p=prods.find(x=>x.id===pid);
+  if(p){
+    // Recalculate rating
+    const total=p.rating*p.reviews+pickedStar;
+    p.reviews++;
+    p.rating=Math.round((total/p.reviews)*10)/10;
+    ST.products=prods;
+  }
+  toast('Review submitted! Thank you.');
+  CM('m-product');
+  pickedStar=0;
+}
+
+// ════════════════════════════════════════════════════
+//  CART
+// ════════════════════════════════════════════════════
+function addCart(pid){
+  const p=ST.products.find(x=>x.id===pid);
+  if(!p||p.active===false){toast('Product not available','e');return;}
+  if(p.stock<=0){toast('Out of stock','e');return;}
+  const cart=ST.cart;
+  const ex=cart.find(c=>c.pid===pid);
+  if(ex) ex.qty=Math.min(ex.qty+1,p.stock);
+  else cart.push({pid,qty:1});
+  ST.cart=cart;
+  updateCartBadge();
+  toast('Added to cart!');
+  // btn feedback
+  document.querySelectorAll('.ab').forEach(b=>{
+    if(b.closest('.pc')?.onclick?.toString().includes(`openProd(${pid})`)||b.getAttribute('onclick')?.includes(`addCart(${pid})`)){
+      const orig=b.textContent; b.textContent='✓'; b.style.background='var(--navy)';
+      setTimeout(()=>{b.textContent=orig;b.style.background='var(--mint)'},1200);
+    }
+  });
+}
+
+function updateCartBadge(){
+  const total=ST.cart.reduce((s,c)=>s+c.qty,0);
+  document.getElementById('cart-cnt').textContent=total||'0';
+}
+
+function openCart(){
+  const cart=ST.cart;
+  const prods=ST.products;
+  const body=document.getElementById('cart-body');
+  const totalEl=document.getElementById('cart-total');
+  const totalAmt=document.getElementById('c-total-amt');
+
+  if(!cart.length){
+    body.innerHTML='<p style="text-align:center;padding:2rem;color:var(--muted)">Your cart is empty 🛒</p>';
+    totalEl.style.display='none';
+  } else {
+    let total=0;
+    body.innerHTML='<div class="ci-list">'+cart.map(c=>{
+      const p=prods.find(x=>x.id===c.pid);
+      if(!p) return '';
+      const sub=p.price*c.qty; total+=sub;
+      return`<div class="ci-row">
+        <div class="ci-pic">${p.emoji||'💊'}</div>
+        <div class="ci-info">
+          <div class="ci-name">${p.name}</div>
+          <div class="ci-price">${fmt(p.price)} × ${c.qty} = ${fmt(sub)}</div>
+        </div>
+        <div class="qc">
+          <button class="qb" onclick="setQty(${c.pid},${c.qty-1})">−</button>
+          <span style="font-weight:700;min-width:22px;text-align:center">${c.qty}</span>
+          <button class="qb" onclick="setQty(${c.pid},${c.qty+1})">+</button>
+          <button class="qb" style="color:var(--red);margin-left:.2rem" onclick="setQty(${c.pid},0)">🗑</button>
+        </div>
+      </div>`;
+    }).join('')+'</div>';
+    totalEl.style.display='flex';
+    totalAmt.textContent=fmt(total);
+    document.getElementById('co-total').textContent=fmt(total);
+  }
+  OM('m-cart');
+}
+
+function setQty(pid,qty){
+  if(qty<1){
+    ST.cart=ST.cart.filter(c=>c.pid!==pid);
+  } else {
+    const cart=ST.cart;
+    const ex=cart.find(c=>c.pid===pid);
+    if(ex) ex.qty=qty;
+    ST.cart=cart;
+  }
+  updateCartBadge();
+  openCart();
+}
+
+function clearCart(){ST.cart=[];updateCartBadge();openCart();toast('Cart cleared.');}
+
+// ════════════════════════════════════════════════════
+//  CHECKOUT
+// ════════════════════════════════════════════════════
+function startCheckout(){
+  const u=ST.currentUser;
+  CM('m-cart');
+  if(!u){OM('m-auth');toast('Please login to checkout','e');return;}
+  // Pre-fill
+  document.getElementById('co-name').value=u.name||'';
+  document.getElementById('co-phone').value=u.phone||'';
+  document.getElementById('co-addr').value=u.address||'';
+  // Reset steps
+  ['cs1','cs2','cs3'].forEach((id,i)=>{
+    document.getElementById(id).className='cstep'+(i===0?' act':'');
+  });
+  document.getElementById('co-step1').style.display='';
+  document.getElementById('co-step2').style.display='none';
+  document.getElementById('co-step3').style.display='none';
+  OM('m-checkout');
+}
+
+function placeOrder(){
+  const addr=document.getElementById('co-addr').value.trim();
+  const name=document.getElementById('co-name').value.trim();
+  if(!addr||!name){toast('Please fill name and address','e');return;}
+
+  const cart=ST.cart;
+  if(!cart.length){toast('Cart is empty','e');return;}
+  const prods=ST.products;
+
+  // Validate stock
+  for(const c of cart){
+    const p=prods.find(x=>x.id===c.pid);
+    if(!p||p.stock<c.qty){toast(`Insufficient stock for "${p?.name||'item'}"`, 'e');return;}
+  }
+
+  // Build order
+  const items=cart.map(c=>{
+    const p=prods.find(x=>x.id===c.pid);
+    return{pid:c.pid,name:p.name,qty:c.qty,price:p.price};
+  });
+  const total=items.reduce((s,i)=>s+(i.price*i.qty),0);
+
+  const order={
+    id:'#'+Math.floor(10000+Math.random()*90000),
+    userId:ST.currentUser.id,
+    items,total,
+    name,phone:document.getElementById('co-phone').value,
+    address:addr,notes:document.getElementById('co-notes').value,
+    status:'pending',payment:'unpaid',
+    date:new Date().toISOString()
+  };
+
+  // Reduce stock
+  const p2=ST.products;
+  cart.forEach(c=>{const p=p2.find(x=>x.id===c.pid);if(p) p.stock-=c.qty;});
+  ST.products=p2;
+
+  const orders=ST.orders; orders.push(order); ST.orders=orders;
+  ST.cart=[];updateCartBadge();
+
+  // Go to payment step
+  document.getElementById('cs1').className='cstep done';
+  document.getElementById('cs2').className='cstep act';
+  document.getElementById('co-step1').style.display='none';
+  document.getElementById('co-step2').style.display='';
+
+  // Store temp order id for payment
+  window._pendingOrderId=order.id;
+  // Toggle card fields
+  document.querySelectorAll('[name="pay"]').forEach(r=>r.addEventListener('change',()=>{
+    document.getElementById('card-fields').style.display=r.value==='card'?'':'none';
+  }));
+}
+
+function fmtCard(i){i.value=i.value.replace(/\D/g,'').replace(/(.{4})/g,'$1 ').trim();}
+
+function confirmPayment(){
+  const method=[...document.querySelectorAll('[name="pay"]')].find(r=>r.checked)?.value||'card';
+  if(method==='card'){
+    const num=document.getElementById('card-num').value.replace(/\s/g,'');
+    const exp=document.getElementById('card-exp').value;
+    const cvv=document.getElementById('card-cvv').value;
+    if(num.length<16||!exp||cvv.length<3){toast('Please fill card details','e');return;}
+  }
+  const btn=document.getElementById('pay-btn');
+  btn.disabled=true;btn.innerHTML='Processing… <span></span>';btn.classList.add('spin');
+  setTimeout(()=>{
+    // Mark order paid
+    const orders=ST.orders;
+    const o=orders.find(x=>x.id===window._pendingOrderId);
+    if(o){o.payment='paid';o.status='confirmed';}
+    ST.orders=orders;
+
+    btn.disabled=false;btn.classList.remove('spin');btn.textContent='🔒 Pay Now';
+    document.getElementById('cs2').className='cstep done';
+    document.getElementById('cs3').className='cstep done';
+    document.getElementById('co-step2').style.display='none';
+    document.getElementById('co-step3').style.display='';
+    document.getElementById('co-order-id').textContent=window._pendingOrderId;
+    toast('Payment successful! Order confirmed 🎉');
+  },2000);
+}
+
+// ════════════════════════════════════════════════════
+//  PRESCRIPTIONS
+// ════════════════════════════════════════════════════
+function rxPreview(inp){
+  const f=inp.files[0];
+  if(f) document.getElementById('rx-fname').textContent='📎 '+f.name;
+}
+function uploadRx(){
+  const u=ST.currentUser;
+  if(!u){OM('m-auth');toast('Please login to upload','e');return;}
+  const f=document.getElementById('rx-file').files[0];
+  if(!f){toast('Please select a file','e');return;}
+  const btn=document.getElementById('rx-up-btn');
+  btn.disabled=true;btn.textContent='Uploading…';
+  setTimeout(()=>{
+    const rxs=ST.prescriptions;
+    rxs.push({id:uid(),userId:u.id,userName:u.name,fileName:f.name,status:'pending',date:new Date().toISOString(),notes:''});
+    ST.prescriptions=rxs;
+    btn.disabled=false;btn.textContent='Upload Now';
+    document.getElementById('rx-fname').textContent='';
+    document.getElementById('rx-file').value='';
+    toast('Prescription uploaded! Pharmacist will review within 2 hours.');
+  },1500);
+}
+function viewRxStatus(){
+  const u=ST.currentUser;
+  if(!u){OM('m-auth');return;}
+  const rxs=ST.prescriptions.filter(r=>r.userId===u.id);
+  const list=document.getElementById('rx-list');
+  if(!rxs.length){list.innerHTML='<p style="text-align:center;color:var(--muted);padding:2rem">No prescriptions uploaded yet.</p>';}
+  else{
+    list.innerHTML=rxs.reverse().map(r=>`
+      <div class="rx-item">
+        <div class="rx-item-head">
+          <div>
+            <div style="font-weight:600;font-size:.88rem">📋 ${r.fileName}</div>
+            <div style="font-size:.73rem;color:var(--muted);margin-top:.1rem">${new Date(r.date).toLocaleDateString()}</div>
+          </div>
+          <span class="badge b-${r.status}">${r.status.toUpperCase()}</span>
+        </div>
+        ${r.notes?`<p style="font-size:.8rem;color:var(--slate);margin-top:.5rem">💬 ${r.notes}</p>`:''}
+      </div>
+    `).join('');
+  }
+  OM('m-rx');
+}
+
+// ════════════════════════════════════════════════════
+//  ORDERS
+// ════════════════════════════════════════════════════
+function openOrders(){
+  const u=ST.currentUser;
+  if(!u){OM('m-auth');return;}
+  const orders=ST.orders.filter(o=>o.userId===u.id).reverse();
+  const list=document.getElementById('orders-list');
+  if(!orders.length){list.innerHTML='<p style="text-align:center;padding:2rem;color:var(--muted)">No orders yet. Start shopping!</p>';}
+  else{
+    list.innerHTML=orders.map(o=>`
+      <div class="oitem">
+        <div class="oitem-head">
+          <div><strong>${o.id}</strong><div style="font-size:.73rem;color:var(--muted)">${new Date(o.date).toLocaleDateString()} · ${o.items.length} items</div></div>
+          <div style="display:flex;gap:.4rem;align-items:center">
+            <span class="badge b-${o.payment}">${o.payment.toUpperCase()}</span>
+            <span class="badge b-${o.status}">${o.status.toUpperCase()}</span>
+            <strong>${fmt(o.total)}</strong>
+          </div>
+        </div>
+        <div style="margin-top:.5rem;font-size:.8rem;color:var(--slate)">${o.items.map(i=>`${i.name} ×${i.qty}`).join(' · ')}</div>
+        ${['pending','confirmed'].includes(o.status)?`<button class="btn br" style="margin-top:.6rem;font-size:.75rem;padding:.3rem .75rem" onclick="cancelOrder('${o.id}')">Cancel Order</button>`:''}
+      </div>
+    `).join('');
+  }
+  OM('m-orders');
+}
+function cancelOrder(id){
+  if(!confirm('Cancel this order?')) return;
+  const orders=ST.orders;
+  const o=orders.find(x=>x.id===id);
+  if(o){o.status='cancelled';}
+  ST.orders=orders;
+  toast('Order cancelled.');
+  openOrders();
+}
+
+// ════════════════════════════════════════════════════
+//  AI PHARMACIST CHAT (Claude API)
+// ════════════════════════════════════════════════════
+const chatHistory=[];
+function appendMsg(role,text){
+  const msgs=document.getElementById('chat-msgs');
+  const isUser=role==='user';
+  msgs.innerHTML+=`
+    <div style="display:flex;gap:.6rem;margin-bottom:.8rem;${isUser?'flex-direction:row-reverse':''}">
+      <div style="width:32px;height:32px;border-radius:50%;background:${isUser?'var(--mint)':'var(--navy)'};
+        display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0">
+        ${isUser?'👤':'💊'}
+      </div>
+      <div style="max-width:85%;background:${isUser?'var(--mint-light)':'#fff'};
+        border-radius:14px;padding:.65rem .9rem;font-size:.86rem;line-height:1.6;
+        border:1.5px solid ${isUser?'rgba(0,200,150,.2)':'var(--warm-gray)'};
+        ${isUser?'margin-left:auto':''}">
+        ${text.replace(/\n/g,'<br>')}
+      </div>
+    </div>`;
+  msgs.scrollTop=msgs.scrollHeight;
+}
+async function sendChat(){
+  const inp=document.getElementById('chat-input');
+  const msg=inp.value.trim();
+  if(!msg) return;
+  inp.value='';
+  appendMsg('user',msg);
+  chatHistory.push({role:'user',content:msg});
+
+  appendMsg('assistant','<em style="color:var(--muted)">Typing…</em>');
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:800,
+        system:`You are a helpful, licensed pharmacist assistant for MediCare online pharmacy. Answer questions about medications, dosages, side effects, drug interactions, and health advice concisely. Always recommend consulting a doctor for serious concerns. Keep responses brief and friendly.`,
+        messages:chatHistory.slice(-8)
+      })
+    });
+    const data=await res.json();
+    const reply=data.content?.[0]?.text||'Sorry, I could not process that. Please try again.';
+    // Remove typing indicator
+    const msgs=document.getElementById('chat-msgs');
+    msgs.innerHTML=msgs.innerHTML.replace(/<div[^>]*>.*?Typing….*?<\/div>\s*<\/div>/s,'');
+    appendMsg('assistant',reply);
+    chatHistory.push({role:'assistant',content:reply});
+  }catch(e){
+    const msgs=document.getElementById('chat-msgs');
+    msgs.innerHTML=msgs.innerHTML.replace(/<div[^>]*>.*?Typing….*?<\/div>\s*<\/div>/s,'');
+    appendMsg('assistant','Connection error. Please check your internet and try again.');
+  }
+}
+// Welcome message
+function initChat(){
+  if(!document.getElementById('chat-msgs').innerHTML.trim()){
+    appendMsg('assistant','Hello! I\'m your AI pharmacist 👋\n\nAsk me about any medication, dosage, side effects, drug interactions, or general health questions. How can I help you today?');
+  }
+}
+document.getElementById('m-chat').addEventListener('click',()=>{
+  if(document.getElementById('m-chat').classList.contains('open')) initChat();
+});
+
+// ════════════════════════════════════════════════════
+//  NEWSLETTER
+// ════════════════════════════════════════════════════
+function subscribe(){
+  const email=document.getElementById('nl-email').value.trim();
+  if(!email||!email.includes('@')){toast('Enter a valid email','e');return;}
+  const list=ST.newsletter;
+  if(list.includes(email)){toast('Already subscribed!');return;}
+  list.push(email);ST.newsletter=list;
+  document.getElementById('nl-email').value='';
+  toast('Subscribed! 🎉 Thank you.');
+}
+
+// ════════════════════════════════════════════════════
+//  ADMIN PANEL
+// ════════════════════════════════════════════════════
+let admLoggedIn=false;
+function openAdmin(){document.getElementById('main-site').style.display='none';document.getElementById('admin-panel').style.display='';}
+function closeAdmin(){document.getElementById('admin-panel').style.display='none';document.getElementById('main-site').style.display='';}
+
+function adminLogin(){
+  const email=document.getElementById('a-email').value;
+  const pass=document.getElementById('a-pass').value;
+  const u=ST.users.find(x=>x.email===email&&x.password===pass&&x.role==='admin');
+  if(!u){toast('Invalid admin credentials','e');return;}
+  admLoggedIn=true;
+  document.getElementById('adm-login').style.display='none';
+  document.getElementById('adm-dash').style.display='flex';
+  loadAdmOverview();
+}
+function adminLogout(){admLoggedIn=false;document.getElementById('adm-login').style.display='flex';document.getElementById('adm-dash').style.display='none';}
+
+const ADM_PAGES=['overview','orders','products','rx','users','inventory'];
+function admPage(p){
+  ADM_PAGES.forEach(x=>document.getElementById('adm-'+x).style.display=x===p?'':'none');
+  document.querySelectorAll('.ani').forEach(el=>el.classList.toggle('on',el.textContent.toLowerCase().includes(p)));
+  const loaders={orders:loadAdmOrders,products:loadAdmProds,rx:loadAdmRx,users:loadAdmUsers,inventory:loadAdmInv,overview:loadAdmOverview};
+  if(loaders[p]) loaders[p]();
+}
+
+function loadAdmOverview(){
+  const orders=ST.orders;
+  const users=ST.users.filter(u=>u.role!=='admin');
+  const revenue=orders.filter(o=>o.payment==='paid').reduce((s,o)=>s+o.total,0);
+  const pendingOrders=orders.filter(o=>o.status==='pending').length;
+  const pendingRx=ST.prescriptions.filter(r=>r.status==='pending').length;
+
+  document.getElementById('adm-stats').innerHTML=`
+    <div class="sc"><div class="sc-icon">👥</div><div class="sc-label">Users</div><div class="sc-val">${users.length}</div></div>
+    <div class="sc"><div class="sc-icon">📦</div><div class="sc-label">Orders</div><div class="sc-val">${orders.length}</div></div>
+    <div class="sc"><div class="sc-icon">💰</div><div class="sc-label">Revenue</div><div class="sc-val g">$${revenue.toFixed(0)}</div></div>
+    <div class="sc"><div class="sc-icon">💊</div><div class="sc-label">Products</div><div class="sc-val">${ST.products.filter(p=>p.active!==false).length}</div></div>
+    <div class="sc"><div class="sc-icon">📋</div><div class="sc-label">Pending Rx</div><div class="sc-val ${pendingRx>0?'r':''}">${pendingRx}</div></div>
+    <div class="sc"><div class="sc-icon">⏳</div><div class="sc-label">Pending Orders</div><div class="sc-val ${pendingOrders>0?'r':''}">${pendingOrders}</div></div>
+  `;
+  if(pendingRx>0) document.getElementById('rx-badge').textContent=pendingRx;
+  else document.getElementById('rx-badge').textContent='';
+
+  const recent=orders.slice(-8).reverse();
+  document.getElementById('adm-recent-orders').innerHTML=recent.map(o=>`
+    <tr><td>#${o.id.replace('#','')}</td><td>${o.name}</td><td>${fmt(o.total)}</td>
+    <td><span class="badge b-${o.status}">${o.status}</span></td></tr>
+  `).join('');
+
+  // Top products by sales (simulate)
+  const prodSales=ST.products.slice(0,5).map(p=>({name:p.name,units:Math.floor(Math.random()*100+20),rev:p.price*(Math.floor(Math.random()*100+20))}));
+  document.getElementById('adm-top-prods').innerHTML=prodSales.map(p=>`
+    <tr><td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.name}</td><td>${p.units}</td><td>${fmt(p.rev)}</td></tr>
+  `).join('');
+}
+
+function loadAdmOrders(status=''){
+  let orders=ST.orders;
+  if(status) orders=orders.filter(o=>o.status===status);
+  orders=[...orders].reverse();
+  document.getElementById('adm-orders-body').innerHTML=orders.length
+    ?orders.map(o=>`
+      <tr>
+        <td><strong>${o.id}</strong></td>
+        <td>${o.name}</td>
+        <td>${fmt(o.total)}</td>
+        <td><span class="badge b-${o.payment}">${o.payment}</span></td>
+        <td>
+          <select class="isel" onchange="admUpdateOrder('${o.id}',this.value)">
+            ${['pending','confirmed','processing','shipped','delivered','cancelled'].map(s=>`<option value="${s}"${o.status===s?' selected':''}>${s}</option>`).join('')}
+          </select>
+        </td>
+        <td style="font-size:.75rem;color:var(--muted)">${new Date(o.date).toLocaleDateString()}</td>
+        <td><span class="badge b-${o.status}">${o.status}</span></td>
+      </tr>
+    `).join('')
+    :'<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--muted)">No orders found.</td></tr>';
+}
+function admUpdateOrder(id,status){
+  const orders=ST.orders;
+  const o=orders.find(x=>x.id===id);
+  if(o) o.status=status;
+  ST.orders=orders;
+  toast(`Order ${id} → ${status}`);
+}
+
+function loadAdmProds(){
+  const prods=ST.products;
+  document.getElementById('adm-prods-body').innerHTML=prods.map(p=>`
+    <tr>
+      <td>${p.emoji} <strong>${p.name}</strong></td>
+      <td>${p.brand}</td>
+      <td>${fmt(p.price)}</td>
+      <td style="color:${p.stock<20?'var(--red)':'var(--mint-dark)'};font-weight:700">${p.stock}</td>
+      <td>${p.rx?'<span class="badge b-cancelled">Rx</span>':'<span class="badge b-confirmed">OTC</span>'}</td>
+      <td><button class="btn br" style="font-size:.72rem;padding:.28rem .65rem" onclick="admRemoveProd(${p.id})">${p.active===false?'Restore':'Remove'}</button></td>
+    </tr>
+  `).join('');
+}
+function toggleAddProd(){const f=document.getElementById('add-prod-form');f.style.display=f.style.display?'':'none';}
+function saveNewProd(){
+  const name=document.getElementById('np-name').value.trim();
+  const price=parseFloat(document.getElementById('np-price').value);
+  if(!name||!price){toast('Name and price required','e');return;}
+  const emojis={'0':'💊','1':'💊'};
+  const prods=ST.products;
+  prods.push({
+    id:Date.now(),
+    name,
+    brand:document.getElementById('np-brand').value||'Generic',
+    desc:document.getElementById('np-desc').value||'',
+    price,
+    old:parseFloat(document.getElementById('np-old').value)||null,
+    stock:parseInt(document.getElementById('np-stock').value)||0,
+    cat:'prescriptions',
+    rx:document.getElementById('np-rx').value==='1',
+    emoji:'💊',rating:0,reviews:0
+  });
+  ST.products=prods;
+  toggleAddProd();
+  toast('Product added!');
+  loadAdmProds();
+  renderCats();
+}
+function admRemoveProd(id){
+  if(!confirm('Remove this product?')) return;
+  const prods=ST.products;
+  const p=prods.find(x=>x.id===id);
+  if(p) p.active=p.active===false?true:false;
+  ST.products=prods;
+  loadAdmProds();
+  toast(p.active===false?'Product removed.':'Product restored.');
+}
+
+function loadAdmRx(status='pending'){
+  const rxs=ST.prescriptions.filter(r=>r.status===status).reverse();
+  document.getElementById('adm-rx-body').innerHTML=rxs.length
+    ?rxs.map(r=>`
+      <tr>
+        <td>#${r.id.slice(-6)}</td>
+        <td><strong>${r.userName}</strong></td>
+        <td>📎 ${r.fileName}</td>
+        <td style="font-size:.75rem;color:var(--muted)">${new Date(r.date).toLocaleDateString()}</td>
+        <td><span class="badge b-${r.status}">${r.status}</span></td>
+        <td style="display:flex;gap:.3rem">
+          ${r.status==='pending'||r.status==='reviewing'?`
+            <button class="btn bp" style="font-size:.7rem;padding:.25rem .6rem" onclick="admRxAction('${r.id}','approved')">✓ Approve</button>
+            <button class="btn br" style="font-size:.7rem;padding:.25rem .6rem" onclick="admRxAction('${r.id}','rejected')">✕ Reject</button>
+          `:r.status==='approved'?'<span style="color:var(--mint-dark);font-size:.78rem">✅ Done</span>':'<span style="color:var(--red);font-size:.78rem">❌ Done</span>'}
+        </td>
+      </tr>
+    `).join('')
+    :'<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--muted)">No prescriptions in this status.</td></tr>';
+}
+function admRxAction(id,status){
+  const rxs=ST.prescriptions;
+  const r=rxs.find(x=>x.id===id);
+  if(r){
+    r.status=status;
+    r.notes=status==='rejected'?'Prescription rejected by pharmacist. Please consult your doctor.':'Prescription approved. Your medication will be processed shortly.';
+  }
+  ST.prescriptions=rxs;
+  toast(`Prescription ${status}!`);
+  loadAdmRx();
+  const pendingRx=rxs.filter(x=>x.status==='pending').length;
+  document.getElementById('rx-badge').textContent=pendingRx||'';
+}
+
+let allUsers=[];
+function loadAdmUsers(){
+  allUsers=ST.users.filter(u=>u.role!=='admin');
+  renderAdmUsers(allUsers);
+}
+function renderAdmUsers(users){
+  document.getElementById('adm-users-body').innerHTML=users.length
+    ?users.map(u=>`
+      <tr>
+        <td><strong>${u.name}</strong></td>
+        <td>${u.email}</td>
+        <td>${u.phone||'—'}</td>
+        <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis">${u.address||'—'}</td>
+        <td style="font-size:.75rem;color:var(--muted)">${u.id.slice?u.id.slice(0,8):'—'}</td>
+        <td><button class="btn br" style="font-size:.7rem;padding:.25rem .65rem" onclick="admDelUser('${u.id}')">Delete</button></td>
+      </tr>
+    `).join('')
+    :'<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--muted)">No users found.</td></tr>';
+}
+function filterAdmUsers(q){
+  const filtered=allUsers.filter(u=>u.name.toLowerCase().includes(q.toLowerCase())||u.email.toLowerCase().includes(q.toLowerCase()));
+  renderAdmUsers(filtered);
+}
+function admDelUser(id){
+  if(!confirm('Delete this user?')) return;
+  ST.users=ST.users.filter(u=>u.id!==id);
+  toast('User deleted.');
+  loadAdmUsers();
+}
+
+function loadAdmInv(){
+  const prods=ST.products.filter(p=>p.active!==false);
+  const low=prods.filter(p=>p.stock<20);
+  if(low.length){
+    document.getElementById('low-stock-warn').style.display='block';
+    document.getElementById('low-stock-warn').textContent=`⚠️ ${low.length} items low stock: ${low.map(p=>p.name).join(', ')}`;
+  }
+  document.getElementById('adm-inv-body').innerHTML=prods.map(p=>`
+    <tr>
+      <td>${p.emoji} <strong>${p.name}</strong></td>
+      <td style="color:${p.stock<20?'var(--red)':'var(--mint-dark)'};font-weight:700">${p.stock} ${p.stock<10?'⚠️':''}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:.5rem">
+          <input type="number" id="stk-${p.id}" value="${p.stock}" min="0" style="width:75px;border:1.5px solid var(--warm-gray);border-radius:8px;padding:.28rem .5rem;font-size:.83rem;outline:none">
+          <button class="btn bp" style="font-size:.73rem;padding:.28rem .65rem" onclick="updateStock(${p.id})">Update</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+function updateStock(id){
+  const val=parseInt(document.getElementById('stk-'+id).value);
+  const prods=ST.products;
+  const p=prods.find(x=>x.id===id);
+  if(p) p.stock=val;
+  ST.products=prods;
+  toast('Stock updated!');
+}
+
+// ════════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded',()=>{
+  const u=ST.currentUser;
+  if(u) updateNavAuth(u);
+  renderCats();
+  loadProds();
+  updateCartBadge();
+
+  // Fade-in for feature cards
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting){e.target.style.opacity=1;e.target.style.transform='none';}});
+  },{threshold:.1});
+  setTimeout(()=>{
+    document.querySelectorAll('.fcard').forEach(el=>{
+      el.style.opacity=0;el.style.transform='translateY(14px)';
+      el.style.transition='opacity .4s ease,transform .4s ease,border-color .2s';
+      obs.observe(el);
+    });
+  },400);
+
+  // Search enter key
+  document.getElementById('search-inp').addEventListener('keydown',e=>{if(e.key==='Enter')doSearch()});
+});
+</script>
+</body>
+</html>

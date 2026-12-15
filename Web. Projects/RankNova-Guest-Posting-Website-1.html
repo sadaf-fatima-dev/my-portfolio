@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RankNova — Guest Posting &amp; SEO Growth Platform</title>
+<meta name="description" content="RankNova is a premium guest posting platform. Publish high-authority guest posts, build quality backlinks and grow your search rankings across Technology, AI, Education, Business and Health.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236D28D9'/%3E%3Cstop offset='1' stop-color='%23D4AF37'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='46' fill='url(%23g)'/%3E%3Ctext x='50' y='66' font-size='54' text-anchor='middle' fill='white' font-family='sans-serif'%3ER%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --bg:#FFFFFF;
+  --bg-soft:#F7F5FC;
+  --surface:#FFFFFF;
+  --surface-2:#FBFAFE;
+  --text:#1B1530;
+  --text-muted:#675F82;
+  --border:#E8E3F6;
+  --purple:#6D28D9;
+  --purple-2:#5B21B6;
+  --purple-soft:#F1ECFD;
+  --blue:#2563EB;
+  --blue-soft:#EAF1FE;
+  --gold:#C9A227;
+  --gold-soft:#FBF4DD;
+  --success:#1E8E5A;
+  --danger:#D6453D;
+  --radius:18px;
+  --radius-sm:10px;
+  --shadow:0 10px 40px -12px rgba(70,30,150,0.18);
+  --shadow-sm:0 4px 14px -6px rgba(70,30,150,0.14);
+  --font-display:'Sora', system-ui, sans-serif;
+  --font-body:'Plus Jakarta Sans', system-ui, sans-serif;
+}
+[data-theme="dark"]{
+  --bg:#120D24;
+  --bg-soft:#170F2E;
+  --surface:#1B1438;
+  --surface-2:#201A40;
+  --text:#F4F1FF;
+  --text-muted:#A99FC9;
+  --border:#2E2553;
+  --purple:#9061F9;
+  --purple-2:#7C3AED;
+  --purple-soft:#241B49;
+  --blue:#5B8DFB;
+  --blue-soft:#1B2548;
+  --gold:#E8C158;
+  --gold-soft:#332A14;
+  --shadow:0 10px 40px -12px rgba(0,0,0,0.55);
+  --shadow-sm:0 4px 14px -6px rgba(0,0,0,0.45);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-body);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  transition:background .35s ease, color .35s ease;
+  overflow-x:hidden;
+}
+h1,h2,h3,h4{font-family:var(--font-display);color:var(--text);line-height:1.15;letter-spacing:-0.01em;}
+a{color:inherit;text-decoration:none;}
+img{max-width:100%;display:block;}
+button{font-family:var(--font-body);cursor:pointer;border:none;}
+ul{list-style:none;}
+.container{width:100%;max-width:1180px;margin:0 auto;padding:0 24px;}
+.section{padding:90px 0;}
+.section-soft{background:var(--bg-soft);}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--purple);background:var(--purple-soft);
+  padding:6px 14px;border-radius:99px;margin-bottom:18px;
+}
+.eyebrow.gold{color:var(--gold);background:var(--gold-soft);}
+.section-head{max-width:640px;margin:0 0 50px;}
+.section-head h2{font-size:clamp(28px,4vw,40px);margin-bottom:14px;}
+.section-head p{color:var(--text-muted);font-size:16.5px;}
+.section-head.center{margin-left:auto;margin-right:auto;text-align:center;}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:13px 26px;border-radius:99px;font-weight:700;font-size:15px;
+  transition:transform .2s ease, box-shadow .2s ease, background .2s ease, opacity .2s ease;
+  white-space:nowrap;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--purple),var(--blue));
+  color:#fff;box-shadow:0 8px 24px -6px rgba(109,40,217,0.5);
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 28px -6px rgba(109,40,217,0.6);}
+.btn-gold{
+  background:linear-gradient(135deg,var(--gold),#E8C158);
+  color:#3A2E08;box-shadow:0 8px 22px -8px rgba(201,162,39,0.55);
+}
+.btn-gold:hover{transform:translateY(-2px);}
+.btn-ghost{
+  background:transparent;color:var(--text);border:1.5px solid var(--border);
+}
+.btn-ghost:hover{border-color:var(--purple);color:var(--purple);}
+.btn-sm{padding:9px 18px;font-size:13.5px;}
+.btn-block{width:100%;}
+.btn[disabled]{opacity:.55;cursor:not-allowed;transform:none !important;}
+
+/* ============ NAV ============ */
+.nav{
+  position:sticky;top:0;z-index:100;
+  background:color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;max-width:1180px;margin:0 auto;}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:800;font-size:20px;}
+.logo-mark{
+  width:36px;height:36px;border-radius:11px;
+  background:linear-gradient(135deg,var(--purple),var(--gold));
+  display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px;
+  box-shadow:0 6px 16px -4px rgba(109,40,217,.55);
+}
+.nav-links{display:flex;align-items:center;gap:32px;}
+.nav-links a{font-size:14.5px;font-weight:600;color:var(--text-muted);transition:color .2s;}
+.nav-links a:hover{color:var(--purple);}
+.nav-actions{display:flex;align-items:center;gap:12px;}
+.icon-btn{
+  width:40px;height:40px;border-radius:50%;background:var(--surface-2);
+  border:1px solid var(--border);display:flex;align-items:center;justify-content:center;
+  color:var(--text-muted);transition:all .2s;flex-shrink:0;
+}
+.icon-btn:hover{color:var(--purple);border-color:var(--purple);}
+.icon-btn svg{width:18px;height:18px;}
+.hamburger{display:none;}
+.search-box{
+  display:flex;align-items:center;gap:8px;background:var(--surface-2);
+  border:1px solid var(--border);border-radius:99px;padding:8px 16px;width:220px;
+}
+.search-box input{background:transparent;border:none;outline:none;color:var(--text);font-size:13.5px;width:100%;font-family:var(--font-body);}
+.search-box svg{width:16px;height:16px;color:var(--text-muted);flex-shrink:0;}
+
+/* ============ HERO ============ */
+.hero{position:relative;padding:80px 0 60px;overflow:hidden;}
+.hero::before{
+  content:'';position:absolute;top:-200px;right:-150px;width:520px;height:520px;border-radius:50%;
+  background:radial-gradient(circle, rgba(109,40,217,.16), transparent 70%);pointer-events:none;
+}
+.hero::after{
+  content:'';position:absolute;bottom:-220px;left:-180px;width:480px;height:480px;border-radius:50%;
+  background:radial-gradient(circle, rgba(37,99,235,.12), transparent 70%);pointer-events:none;
+}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:60px;align-items:center;position:relative;z-index:1;}
+.hero h1{font-size:clamp(34px,5vw,54px);margin-bottom:20px;}
+.hero h1 .accent{background:linear-gradient(135deg,var(--purple),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;}
+.hero p.lead{font-size:17.5px;color:var(--text-muted);max-width:520px;margin-bottom:32px;}
+.hero-ctas{display:flex;gap:14px;margin-bottom:42px;flex-wrap:wrap;}
+.hero-stats{display:flex;gap:36px;flex-wrap:wrap;}
+.hero-stat strong{display:block;font-family:var(--font-display);font-size:26px;font-weight:800;}
+.hero-stat span{font-size:13px;color:var(--text-muted);}
+
+/* signature element: authority meter */
+.authority-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:24px;
+  padding:32px;box-shadow:var(--shadow);position:relative;
+}
+.authority-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
+.authority-head h3{font-size:14px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em;}
+.authority-badge{
+  font-size:11.5px;font-weight:700;color:var(--success);background:rgba(30,142,90,.12);
+  padding:4px 10px;border-radius:99px;display:flex;align-items:center;gap:5px;
+}
+.authority-meter-wrap{display:flex;align-items:center;gap:24px;margin:18px 0 10px;}
+.gauge{position:relative;width:140px;height:140px;flex-shrink:0;}
+.gauge svg{transform:rotate(-90deg);}
+.gauge-track{fill:none;stroke:var(--border);stroke-width:12;}
+.gauge-fill{fill:none;stroke:url(#gaugeGrad);stroke-width:12;stroke-linecap:round;stroke-dasharray:339;stroke-dashoffset:339;transition:stroke-dashoffset 1.8s cubic-bezier(.16,1,.3,1);}
+.gauge-number{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.gauge-number strong{font-family:var(--font-display);font-size:32px;font-weight:800;}
+.gauge-number span{font-size:11px;color:var(--text-muted);font-weight:600;}
+.authority-side{flex:1;}
+.spark{display:flex;align-items:flex-end;gap:5px;height:54px;margin-bottom:10px;}
+.spark i{
+  flex:1;background:linear-gradient(180deg,var(--gold),var(--purple));border-radius:4px 4px 0 0;
+  opacity:0;transform:scaleY(0);transform-origin:bottom;transition:all .6s ease;
+}
+.authority-side p{font-size:12.5px;color:var(--text-muted);}
+.authority-list{margin-top:22px;display:flex;flex-direction:column;gap:12px;}
+.authority-list li{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;}
+.authority-list li span:first-child{color:var(--text-muted);}
+.authority-list li span:last-child{font-weight:700;}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:7px;}
+
+/* ============ HOW IT WORKS ============ */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;}
+.step-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:30px 26px;position:relative;transition:transform .25s ease, box-shadow .25s ease;
+}
+.step-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-sm);}
+.step-num{
+  font-family:var(--font-display);font-size:13px;font-weight:800;color:var(--gold);
+  background:var(--gold-soft);width:34px;height:34px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;margin-bottom:18px;
+}
+.step-card h3{font-size:18px;margin-bottom:8px;}
+.step-card p{font-size:14.5px;color:var(--text-muted);}
+.step-arrow{position:absolute;top:30px;right:-22px;color:var(--border);font-size:22px;}
+.step-card:last-child .step-arrow{display:none;}
+
+/* ============ FEATURES ============ */
+.features-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
+.feature-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:26px 22px;transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.feature-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-sm);border-color:var(--purple);}
+.feature-icon{
+  width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  margin-bottom:16px;color:#fff;
+}
+.feature-icon svg{width:21px;height:21px;}
+.feature-card h3{font-size:15.5px;margin-bottom:6px;}
+.feature-card p{font-size:13px;color:var(--text-muted);}
+
+/* ============ CATEGORIES ============ */
+.cat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;}
+.cat-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:24px 18px;text-align:center;transition:all .25s ease;
+}
+.cat-card:hover{transform:translateY(-4px);border-color:var(--purple);box-shadow:var(--shadow-sm);}
+.cat-icon{
+  width:50px;height:50px;border-radius:14px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;color:#fff;
+}
+.cat-icon svg{width:22px;height:22px;}
+.cat-card h3{font-size:15px;margin-bottom:4px;}
+.cat-card span{font-size:12.5px;color:var(--text-muted);}
+
+/* ============ TRENDING / BLOG GRID ============ */
+.trend-toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:32px;flex-wrap:wrap;}
+.filter-pills{display:flex;gap:8px;flex-wrap:wrap;}
+.pill{
+  padding:8px 16px;border-radius:99px;font-size:13px;font-weight:600;color:var(--text-muted);
+  background:var(--surface-2);border:1px solid var(--border);transition:all .2s;
+}
+.pill.active,.pill:hover{background:var(--purple);color:#fff;border-color:var(--purple);}
+.post-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+.post-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;
+  transition:transform .25s ease, box-shadow .25s ease;display:flex;flex-direction:column;
+}
+.post-card:hover{transform:translateY(-5px);box-shadow:var(--shadow);}
+.post-cover{height:140px;display:flex;align-items:center;justify-content:center;position:relative;}
+.post-cover svg{width:36px;height:36px;color:rgba(255,255,255,.92);}
+.post-cat-tag{
+  position:absolute;top:12px;left:12px;font-size:11px;font-weight:700;color:#fff;
+  background:rgba(0,0,0,.28);padding:4px 11px;border-radius:99px;backdrop-filter:blur(4px);
+}
+.post-body{padding:20px 20px 22px;flex:1;display:flex;flex-direction:column;}
+.post-meta-top{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--text-muted);margin-bottom:10px;}
+.post-body h3{font-size:16.5px;margin-bottom:8px;}
+.post-body p{font-size:13.5px;color:var(--text-muted);margin-bottom:16px;flex:1;}
+.post-url{
+  font-size:11px;color:var(--purple);background:var(--purple-soft);padding:5px 9px;border-radius:6px;
+  margin-bottom:14px;display:inline-block;font-family:monospace;width:fit-content;
+}
+.post-footer{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:14px;}
+.post-author{display:flex;align-items:center;gap:8px;}
+.avatar{
+  width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:700;font-size:12px;flex-shrink:0;
+}
+.post-author span{font-size:12.5px;font-weight:600;}
+.share-row{display:flex;gap:6px;}
+.share-row button{
+  width:28px;height:28px;border-radius:50%;background:var(--surface-2);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;color:var(--text-muted);transition:all .2s;
+}
+.share-row button:hover{color:var(--purple);border-color:var(--purple);}
+.share-row svg{width:13px;height:13px;}
+.empty-state{text-align:center;padding:50px 20px;color:var(--text-muted);}
+
+/* ============ SUBMIT FORM ============ */
+.submit-wrap{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:start;}
+.form-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:34px;box-shadow:var(--shadow-sm);}
+.form-row{margin-bottom:18px;}
+.form-row label{display:block;font-size:13px;font-weight:700;margin-bottom:7px;}
+.form-row label small{color:var(--text-muted);font-weight:500;}
+.form-row input,.form-row select,.form-row textarea{
+  width:100%;padding:12px 14px;border-radius:var(--radius-sm);border:1.5px solid var(--border);
+  background:var(--surface-2);color:var(--text);font-family:var(--font-body);font-size:14px;outline:none;
+  transition:border-color .2s;
+}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus{border-color:var(--purple);}
+.form-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.seo-meter{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:12px;color:var(--text-muted);}
+.seo-bar{flex:1;height:6px;border-radius:99px;background:var(--border);overflow:hidden;}
+.seo-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--success));width:0%;transition:width .4s ease;}
+.form-note{display:flex;gap:10px;background:var(--blue-soft);border-radius:var(--radius-sm);padding:14px 16px;font-size:12.5px;color:var(--text-muted);margin-top:18px;}
+.form-note svg{width:18px;height:18px;color:var(--blue);flex-shrink:0;}
+.guideline-card{background:var(--purple-soft);border-radius:var(--radius);padding:30px;margin-bottom:24px;}
+.guideline-card h3{font-size:17px;margin-bottom:14px;}
+.guideline-card li{display:flex;gap:10px;font-size:13.5px;color:var(--text-muted);margin-bottom:11px;align-items:flex-start;}
+.guideline-card li svg{width:16px;height:16px;color:var(--purple);flex-shrink:0;margin-top:2px;}
+.process-mini{display:flex;flex-direction:column;gap:14px;}
+.process-mini .pm-row{display:flex;align-items:center;gap:12px;font-size:13.5px;}
+.pm-dot{width:26px;height:26px;border-radius:50%;background:var(--surface);border:2px solid var(--purple);color:var(--purple);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+/* ============ ADMIN PANEL ============ */
+#adminSection{display:none;}
+#adminSection.show{display:block;}
+.admin-list{display:flex;flex-direction:column;gap:14px;}
+.admin-row{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+}
+.admin-row .meta{flex:1;min-width:220px;}
+.admin-row h4{font-size:14.5px;margin-bottom:4px;}
+.admin-row p{font-size:12.5px;color:var(--text-muted);}
+.admin-tag{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:99px;margin-right:6px;}
+.tag-pending{background:var(--gold-soft);color:var(--gold);}
+.tag-flag{background:rgba(214,69,61,.12);color:var(--danger);}
+.admin-actions{display:flex;gap:8px;}
+.btn-approve{background:var(--success);color:#fff;}
+.btn-reject{background:transparent;border:1.5px solid var(--danger);color:var(--danger);}
+
+/* ============ AUTHORS ============ */
+.authors-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
+.author-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:26px 22px;text-align:center;transition:all .25s ease;
+}
+.author-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-sm);}
+.author-card .avatar{width:64px;height:64px;font-size:20px;margin:0 auto 14px;}
+.author-card h3{font-size:15.5px;margin-bottom:3px;}
+.author-card .role{font-size:12px;color:var(--purple);font-weight:600;margin-bottom:10px;}
+.author-card p{font-size:12.5px;color:var(--text-muted);margin-bottom:16px;}
+.author-stats{display:flex;justify-content:center;gap:18px;border-top:1px solid var(--border);padding-top:14px;}
+.author-stats div strong{display:block;font-family:var(--font-display);font-size:16px;}
+.author-stats div span{font-size:10.5px;color:var(--text-muted);}
+
+/* ============ ANALYTICS ============ */
+.analytics-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:34px;}
+.astat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;}
+.astat span{font-size:12.5px;color:var(--text-muted);font-weight:600;}
+.astat strong{display:block;font-family:var(--font-display);font-size:28px;margin:6px 0 4px;}
+.astat .trend{font-size:11.5px;color:var(--success);font-weight:700;}
+.analytics-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px;}
+.chart-card h3{font-size:15px;margin-bottom:22px;}
+.bar-chart{display:flex;align-items:flex-end;gap:14px;height:170px;}
+.bar-chart .bcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:8px;}
+.bar-chart .bcol i{
+  width:100%;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--purple),var(--blue));
+  display:block;transition:height 1s cubic-bezier(.16,1,.3,1);height:0;
+}
+.bar-chart .bcol span{font-size:11px;color:var(--text-muted);}
+.cat-bars{display:flex;flex-direction:column;gap:16px;}
+.cat-bar-row .top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:7px;}
+.cat-bar-row .top span:last-child{font-weight:700;}
+.cat-track{height:8px;border-radius:99px;background:var(--bg-soft);overflow:hidden;}
+.cat-track i{display:block;height:100%;border-radius:99px;width:0%;transition:width 1s cubic-bezier(.16,1,.3,1);}
+
+/* ============ PRICING ============ */
+.pricing-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
+.price-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:30px 26px;display:flex;flex-direction:column;position:relative;transition:all .25s ease;
+}
+.price-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-sm);}
+.price-card.popular{border:2px solid var(--gold);box-shadow:0 14px 38px -12px rgba(201,162,39,.4);}
+.popular-tag{
+  position:absolute;top:-13px;left:50%;transform:translateX(-50%);
+  background:linear-gradient(135deg,var(--gold),#E8C158);color:#3A2E08;font-size:11px;font-weight:800;
+  padding:5px 14px;border-radius:99px;
+}
+.price-card h3{font-size:16px;margin-bottom:6px;}
+.price-card .price{font-family:var(--font-display);font-size:32px;font-weight:800;margin:10px 0 4px;}
+.price-card .price small{font-size:13px;color:var(--text-muted);font-weight:500;}
+.price-card .desc{font-size:12.5px;color:var(--text-muted);margin-bottom:20px;}
+.price-card ul{margin-bottom:24px;flex:1;display:flex;flex-direction:column;gap:11px;}
+.price-card li{display:flex;gap:9px;font-size:13px;align-items:flex-start;}
+.price-card li svg{width:15px;height:15px;color:var(--success);flex-shrink:0;margin-top:3px;}
+.revenue-note{
+  margin-top:40px;background:var(--purple-soft);border-radius:var(--radius);padding:24px 28px;
+  display:flex;gap:20px;align-items:center;flex-wrap:wrap;justify-content:space-between;
+}
+.revenue-note p{font-size:13.5px;color:var(--text-muted);max-width:560px;}
+.revenue-tags{display:flex;gap:8px;flex-wrap:wrap;}
+.revenue-tags span{font-size:12px;font-weight:700;color:var(--purple);background:var(--surface);padding:6px 13px;border-radius:99px;border:1px solid var(--border);}
+
+/* ============ NEWSLETTER ============ */
+.newsletter{
+  background:linear-gradient(135deg,var(--purple) 0%, var(--purple-2) 55%, var(--blue) 100%);
+  border-radius:28px;padding:54px 50px;display:flex;justify-content:space-between;align-items:center;gap:30px;
+  flex-wrap:wrap;position:relative;overflow:hidden;color:#fff;
+}
+.newsletter::before{content:'';position:absolute;top:-80px;right:-80px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.08);}
+.newsletter h2{color:#fff;font-size:26px;margin-bottom:8px;}
+.newsletter p{color:rgba(255,255,255,.78);font-size:14px;max-width:380px;}
+.newsletter-form{display:flex;gap:10px;position:relative;z-index:1;flex-wrap:wrap;}
+.newsletter-form input{
+  padding:13px 18px;border-radius:99px;border:none;outline:none;width:260px;font-size:14px;
+  font-family:var(--font-body);
+}
+.newsletter-msg{font-size:12.5px;margin-top:10px;color:var(--gold);font-weight:700;}
+
+/* ============ CONTACT ============ */
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:50px;}
+.contact-info-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:32px;margin-bottom:16px;}
+.contact-info-row{display:flex;gap:14px;align-items:flex-start;margin-bottom:20px;}
+.contact-info-row:last-child{margin-bottom:0;}
+.contact-info-row .ico{
+  width:38px;height:38px;border-radius:11px;background:var(--purple-soft);color:var(--purple);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.contact-info-row .ico svg{width:17px;height:17px;}
+.contact-info-row h4{font-size:14px;margin-bottom:3px;}
+.contact-info-row p{font-size:12.5px;color:var(--text-muted);}
+
+/* ============ FOOTER ============ */
+footer{background:var(--bg-soft);border-top:1px solid var(--border);padding:64px 0 28px;}
+.footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px;margin-bottom:48px;}
+.footer-brand p{font-size:13.5px;color:var(--text-muted);margin:16px 0 20px;max-width:280px;}
+.footer-badges{display:flex;gap:8px;flex-wrap:wrap;}
+.footer-badges span{font-size:10.5px;font-weight:700;color:var(--text-muted);border:1px solid var(--border);padding:5px 10px;border-radius:99px;}
+.footer-col h4{font-size:13.5px;margin-bottom:18px;}
+.footer-col li{margin-bottom:11px;}
+.footer-col a{font-size:13.5px;color:var(--text-muted);transition:color .2s;}
+.footer-col a:hover{color:var(--purple);}
+.footer-bottom{
+  display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);
+  padding-top:24px;flex-wrap:wrap;gap:14px;
+}
+.footer-bottom p{font-size:12.5px;color:var(--text-muted);}
+.social-row{display:flex;gap:10px;}
+
+/* ============ TOAST ============ */
+#toastWrap{position:fixed;bottom:24px;right:24px;z-index:1000;display:flex;flex-direction:column;gap:10px;}
+.toast{
+  background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);border-radius:12px;
+  padding:14px 18px;font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:10px;
+  animation:slideIn .35s ease; min-width:220px;
+}
+.toast svg{width:18px;height:18px;color:var(--success);flex-shrink:0;}
+.toast.error svg{color:var(--danger);}
+@keyframes slideIn{from{opacity:0;transform:translateX(30px);}to{opacity:1;transform:translateX(0);}}
+
+/* ============ MOBILE ============ */
+@media(max-width:980px){
+  .hero-grid{grid-template-columns:1fr;gap:46px;}
+  .features-grid{grid-template-columns:repeat(2,1fr);}
+  .cat-grid{grid-template-columns:repeat(3,1fr);}
+  .post-grid{grid-template-columns:repeat(2,1fr);}
+  .authors-grid{grid-template-columns:repeat(2,1fr);}
+  .pricing-grid{grid-template-columns:repeat(2,1fr);}
+  .submit-wrap{grid-template-columns:1fr;}
+  .contact-grid{grid-template-columns:1fr;}
+  .analytics-grid{grid-template-columns:1fr;}
+  .footer-grid{grid-template-columns:1fr 1fr;}
+  .steps{grid-template-columns:1fr;}
+  .step-arrow{display:none;}
+}
+@media(max-width:680px){
+  .nav-links,.search-box{display:none;}
+  .hamburger{display:flex;}
+  .features-grid,.cat-grid,.post-grid,.authors-grid,.pricing-grid{grid-template-columns:1fr;}
+  .footer-grid{grid-template-columns:1fr;}
+  .section{padding:60px 0;}
+  .newsletter{padding:40px 26px;flex-direction:column;text-align:center;}
+  .newsletter-form{justify-content:center;}
+  .newsletter-form input{width:100%;}
+  .form-two{grid-template-columns:1fr;}
+  .analytics-stats{grid-template-columns:1fr 1fr;}
+  .gauge{width:120px;height:120px;}
+}
+.mobile-menu{
+  display:none;flex-direction:column;gap:4px;background:var(--surface);border-top:1px solid var(--border);
+  padding:18px 24px 24px;
+}
+.mobile-menu.show{display:flex;}
+.mobile-menu a{padding:11px 0;font-size:14.5px;font-weight:600;border-bottom:1px solid var(--border);}
+</style>
+</head>
+<body data-theme="light">
+
+<!-- ============ NAV ============ -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="#home" class="logo"><span class="logo-mark">R</span>RankNova</a>
+    <div class="nav-links">
+      <a href="#home">Home</a>
+      <a href="#categories">Categories</a>
+      <a href="#trending">Blog</a>
+      <a href="#submit">Submit Post</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#authors">Authors</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div class="nav-actions">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="navSearch" type="text" placeholder="Search articles...">
+      </div>
+      <button class="icon-btn" id="themeToggle" title="Toggle dark / light mode">
+        <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg id="themeIconMoon" style="display:none" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      </button>
+      <a href="#submit" class="btn btn-primary btn-sm" style="display:none" id="submitNavBtn">Submit Article</a>
+      <button class="icon-btn hamburger" id="hamburgerBtn" title="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#home">Home</a>
+    <a href="#categories">Categories</a>
+    <a href="#trending">Blog</a>
+    <a href="#submit">Submit Post</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#authors">Authors</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero" id="home">
+  <div class="container hero-grid">
+    <div>
+      <div class="eyebrow">⭐ Premium Guest Posting Network</div>
+      <h1>Publish guest posts that actually <span class="accent">move your rankings.</span></h1>
+      <p class="lead">RankNova connects writers and brands with high-authority blogs across Technology, AI, Education, Business and Health — every approved article ships with a real, dofollow backlink.</p>
+      <div class="hero-ctas">
+        <a href="#submit" class="btn btn-primary">Submit a Guest Post</a>
+        <a href="#trending" class="btn btn-ghost">Browse Articles</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><strong id="statArticles">0</strong><span>Articles Published</span></div>
+        <div class="hero-stat"><strong id="statAuthors">0</strong><span>Active Authors</span></div>
+        <div class="hero-stat"><strong>5</strong><span>Niche Categories</span></div>
+        <div class="hero-stat"><strong>92%</strong><span>Indexed by Google</span></div>
+      </div>
+    </div>
+
+    <div class="authority-card">
+      <div class="authority-head">
+        <h3>Your Domain Authority</h3>
+        <span class="authority-badge">▲ +46 in 90 days</span>
+      </div>
+      <div class="authority-meter-wrap">
+        <div class="gauge">
+          <svg width="140" height="140" viewBox="0 0 130 130">
+            <defs>
+              <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#C9A227"/>
+                <stop offset="1" stop-color="#6D28D9"/>
+              </linearGradient>
+            </defs>
+            <circle class="gauge-track" cx="65" cy="65" r="54"/>
+            <circle class="gauge-fill" id="gaugeFill" cx="65" cy="65" r="54"/>
+          </svg>
+          <div class="gauge-number"><strong id="gaugeNum">18</strong><span>DA SCORE</span></div>
+        </div>
+        <div class="authority-side">
+          <div class="spark" id="sparkBars"></div>
+          <p>Average authority growth for authors publishing 3+ guest posts per month on RankNova.</p>
+        </div>
+      </div>
+      <div class="authority-list">
+        <li><span><i class="dot" style="background:var(--purple)"></i>Backlinks earned</span><span id="statBacklinks">0</span></li>
+        <li><span><i class="dot" style="background:var(--blue)"></i>Avg. referral traffic / post</span><span>1,240</span></li>
+        <li><span><i class="dot" style="background:var(--gold)"></i>Spam score</span><span style="color:var(--success)">Low</span></li>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section class="section">
+  <div class="container">
+    <div class="section-head center" style="margin-left:auto;margin-right:auto;">
+      <div class="eyebrow">How It Works</div>
+      <h2>From draft to published backlink in three steps</h2>
+      <p>A simple, transparent submission flow built for writers, brands and SEO teams.</p>
+    </div>
+    <div class="steps">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <h3>Create your author profile</h3>
+        <p>Sign up, add your bio and website, and tell us which categories you write in.</p>
+        <div class="step-arrow">→</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <h3>Submit your article</h3>
+        <p>Use the submission form below — our system checks SEO score and spam signals instantly.</p>
+        <div class="step-arrow">→</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <h3>Get reviewed &amp; published</h3>
+        <p>Our editorial team approves quality content, indexes it for Google and credits your backlink.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FEATURES ============ -->
+<section class="section section-soft" id="features">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow gold">Platform Features</div>
+      <h2>Everything a modern guest posting site needs</h2>
+      <p>Built for speed, clean structure and search visibility from day one.</p>
+    </div>
+    <div class="features-grid" id="featuresGrid"></div>
+  </div>
+</section>
+
+<!-- ============ CATEGORIES ============ -->
+<section class="section" id="categories">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Categories</div>
+      <h2>Publish where your audience already is</h2>
+      <p>Five focused categories, each curated for relevance and topical authority.</p>
+    </div>
+    <div class="cat-grid" id="catGrid"></div>
+  </div>
+</section>
+
+<!-- ============ TRENDING POSTS ============ -->
+<section class="section section-soft" id="trending">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow gold">Trending Now</div>
+      <h2>Recently published guest posts</h2>
+      <p>Every published article includes a verified backlink and an SEO-friendly URL.</p>
+    </div>
+    <div class="trend-toolbar">
+      <div class="filter-pills" id="filterPills"></div>
+      <span style="font-size:12.5px;color:var(--text-muted)" id="resultCount"></span>
+    </div>
+    <div class="post-grid" id="postGrid"></div>
+  </div>
+</section>
+
+<!-- ============ SUBMIT ARTICLE ============ -->
+<section class="section" id="submit">
+  <div class="container">
+    <div class="section-head center" style="margin-left:auto;margin-right:auto;">
+      <div class="eyebrow">Submit a Guest Post</div>
+      <h2>Get your article — and your backlink — published</h2>
+      <p>Fill in the details below. Our spam filter and SEO checker run automatically before review.</p>
+    </div>
+    <div class="submit-wrap">
+      <div>
+        <div class="guideline-card">
+          <h3>Submission guidelines</h3>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Minimum 500 words, 100% original content.</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>One contextual backlink to a relevant, working page.</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>No more than 3 outbound links per article.</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Choose the category that best fits your topic.</li>
+          </ul>
+        </div>
+        <div class="form-card">
+          <h3 style="font-size:16px;margin-bottom:18px;">Review process</h3>
+          <div class="process-mini">
+            <div class="pm-row"><span class="pm-dot">1</span>Submission runs through automatic SEO &amp; spam checks</div>
+            <div class="pm-row"><span class="pm-dot">2</span>Editorial team reviews for quality and originality</div>
+            <div class="pm-row"><span class="pm-dot">3</span>Approved posts go live with full backlink credit</div>
+          </div>
+        </div>
+      </div>
+
+      <form class="form-card" id="submitForm">
+        <div class="form-two">
+          <div class="form-row">
+            <label>Full Name</label>
+            <input type="text" id="fName" placeholder="Sadaf Khan" required>
+          </div>
+          <div class="form-row">
+            <label>Email Address</label>
+            <input type="email" id="fEmail" placeholder="you@example.com" required>
+          </div>
+        </div>
+        <div class="form-two">
+          <div class="form-row">
+            <label>Website / Backlink URL</label>
+            <input type="url" id="fWebsite" placeholder="https://yourwebsite.com" required>
+          </div>
+          <div class="form-row">
+            <label>Category</label>
+            <select id="fCategory" required>
+              <option value="">Select category</option>
+              <option>Technology</option>
+              <option>AI</option>
+              <option>Education</option>
+              <option>Business</option>
+              <option>Health</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Article Title</label>
+          <input type="text" id="fTitle" placeholder="e.g. 7 SEO Trends Shaping 2026" required>
+        </div>
+        <div class="form-row">
+          <label>Article Content <small>(min. 500 words recommended)</small></label>
+          <textarea id="fContent" rows="6" placeholder="Paste or write your full article here..." required></textarea>
+          <div class="seo-meter">
+            <span>SEO Score</span>
+            <div class="seo-bar"><i id="seoBarFill"></i></div>
+            <span id="seoScoreLabel">0/100</span>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Anchor Text <small>(for your backlink)</small></label>
+          <input type="text" id="fAnchor" placeholder="e.g. best SEO tools">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Submit for Review</button>
+        <div class="form-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+          Submissions with excessive links or under 50 words are auto-flagged by our spam detector for manual review.
+        </div>
+      </form>
+    </div>
+
+    <div style="text-align:center;margin-top:20px;">
+      <button class="btn btn-ghost btn-sm" id="adminToggleBtn">Open Admin Review Panel →</button>
+    </div>
+
+    <div id="adminSection">
+      <div style="margin-top:40px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:30px;">
+        <h3 style="font-size:17px;margin-bottom:18px;">⚙️ Admin Review Panel <span style="font-size:12px;color:var(--text-muted);font-weight:500;">— approve or reject pending submissions</span></h3>
+        <div class="admin-list" id="adminList"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ AUTHORS ============ -->
+<section class="section section-soft" id="authors">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Author Network</div>
+      <h2>Meet our contributing authors</h2>
+      <p>Verified writers and brands building authority through quality guest content.</p>
+    </div>
+    <div class="authors-grid" id="authorsGrid"></div>
+  </div>
+</section>
+
+<!-- ============ ANALYTICS ============ -->
+<section class="section" id="analytics">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow gold">Analytics Dashboard</div>
+      <h2>Platform performance at a glance</h2>
+      <p>Live snapshot of publishing activity, growth and category demand.</p>
+    </div>
+    <div class="analytics-stats">
+      <div class="astat"><span>Total Articles</span><strong id="aStat1">0</strong><span class="trend">▲ 12% this month</span></div>
+      <div class="astat"><span>Active Authors</span><strong id="aStat2">0</strong><span class="trend">▲ 8% this month</span></div>
+      <div class="astat"><span>Avg. DA Growth</span><strong>+46</strong><span class="trend">▲ steady</span></div>
+      <div class="astat"><span>Monthly Visitors</span><strong>48.2K</strong><span class="trend">▲ 21% this month</span></div>
+    </div>
+    <div class="analytics-grid">
+      <div class="chart-card">
+        <h3>Articles Published — Last 6 Months</h3>
+        <div class="bar-chart" id="barChart"></div>
+      </div>
+      <div class="chart-card">
+        <h3>Submissions by Category</h3>
+        <div class="cat-bars" id="catBars"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRICING / EARNING MODEL ============ -->
+<section class="section section-soft" id="pricing">
+  <div class="container">
+    <div class="section-head center" style="margin-left:auto;margin-right:auto;">
+      <div class="eyebrow">Earning Model</div>
+      <h2>Pricing built for writers, brands &amp; agencies</h2>
+      <p>Free organic submissions, plus paid options for faster turnaround and extra visibility.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <h3>Standard</h3>
+        <div class="price">Free</div>
+        <p class="desc">Organic review queue, 2–4 week turnaround.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>1 article submission</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Standard editorial review</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>1 dofollow backlink</li>
+        </ul>
+        <a href="#submit" class="btn btn-ghost btn-block">Submit Free</a>
+      </div>
+      <div class="price-card popular">
+        <div class="popular-tag">Most Popular</div>
+        <h3>Fast-Track</h3>
+        <div class="price">$49 <small>/ post</small></div>
+        <p class="desc">Priority review, published within 48 hours.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>48-hour review guarantee</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>1 dofollow backlink</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Social media promotion</li>
+        </ul>
+        <a href="#submit" class="btn btn-gold btn-block">Choose Fast-Track</a>
+      </div>
+      <div class="price-card">
+        <h3>Featured Listing</h3>
+        <div class="price">$99 <small>/ post</small></div>
+        <p class="desc">7-day homepage + trending placement.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Homepage feature, 7 days</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>2 dofollow backlinks</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Newsletter mention</li>
+        </ul>
+        <a href="#submit" class="btn btn-ghost btn-block">Get Featured</a>
+      </div>
+      <div class="price-card">
+        <h3>Premium Membership</h3>
+        <div class="price">$19 <small>/ mo</small></div>
+        <p class="desc">For agencies submitting regularly.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Unlimited submissions</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Priority queue access</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Full analytics dashboard</li>
+        </ul>
+        <a href="#submit" class="btn btn-ghost btn-block">Go Premium</a>
+      </div>
+    </div>
+    <div class="revenue-note">
+      <p>RankNova also earns through display advertising, affiliate partnerships and sponsored category placements — keeping free submissions open to every writer.</p>
+      <div class="revenue-tags">
+        <span>Paid Guest Posts</span><span>Featured Listings</span><span>Display Ads</span><span>Affiliate Marketing</span><span>Memberships</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NEWSLETTER ============ -->
+<section class="section">
+  <div class="container">
+    <div class="newsletter">
+      <div>
+        <h2>Get SEO &amp; guest posting tips weekly</h2>
+        <p>Join 12,400+ writers and marketers getting backlink opportunities straight to their inbox.</p>
+      </div>
+      <div>
+        <form class="newsletter-form" id="newsletterForm">
+          <input type="email" id="newsletterEmail" placeholder="Enter your email" required>
+          <button type="submit" class="btn btn-gold">Subscribe</button>
+        </form>
+        <div class="newsletter-msg" id="newsletterMsg"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section class="section section-soft" id="contact">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Contact</div>
+      <h2>Questions about guest posting?</h2>
+      <p>Reach out to our editorial or partnerships team — we usually reply within a day.</p>
+    </div>
+    <div class="contact-grid">
+      <div>
+        <div class="contact-info-card">
+          <div class="contact-info-row">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z" opacity="0"/><path d="M22 6l-10 7L2 6"/><path d="M2 6h20v12H2z"/></svg></div>
+            <div><h4>Email</h4><p>editorial@ranknova.com</p></div>
+          </div>
+          <div class="contact-info-row">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.12.81.31 1.6.57 2.37a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.71-1.14a2 2 0 012.11-.45c.77.26 1.56.45 2.37.57A2 2 0 0122 16.92z"/></svg></div>
+            <div><h4>Phone</h4><p>+1 (555) 213-8890</p></div>
+          </div>
+          <div class="contact-info-row">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+            <div><h4>Office</h4><p>Remote-first · Global contributors</p></div>
+          </div>
+        </div>
+      </div>
+      <form class="form-card" id="contactForm">
+        <div class="form-row"><label>Your Name</label><input type="text" id="cName" required></div>
+        <div class="form-row"><label>Email</label><input type="email" id="cEmail" required></div>
+        <div class="form-row"><label>Message</label><textarea id="cMessage" rows="4" required></textarea></div>
+        <button type="submit" class="btn btn-primary btn-block">Send Message</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#home" class="logo"><span class="logo-mark">R</span>RankNova</a>
+        <p>A premium guest posting and SEO growth platform — quality content, real backlinks, measurable authority.</p>
+        <div class="footer-badges">
+          <span>SEO-Friendly URLs</span><span>Google Indexed</span><span>Spam Protected</span>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Platform</h4>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#trending">Blog</a></li>
+          <li><a href="#submit">Submit Post</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Categories</h4>
+        <ul>
+          <li><a href="#categories">Technology</a></li>
+          <li><a href="#categories">AI</a></li>
+          <li><a href="#categories">Education</a></li>
+          <li><a href="#categories">Business</a></li>
+          <li><a href="#categories">Health</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#authors">Authors</a></li>
+          <li><a href="#analytics">Analytics</a></li>
+          <li><a href="#contact">Contact</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p id="footerYear">© 2026 RankNova. All rights reserved.</p>
+      <div class="social-row">
+        <a href="#" class="icon-btn" title="Twitter / X"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+        <a href="#" class="icon-btn" title="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.38-1.85 3.6 0 4.27 2.37 4.27 5.46zM5.34 7.43a2.07 2.07 0 110-4.13 2.07 2.07 0 010 4.13zM7.12 20.45H3.56V9h3.56z"/></svg></a>
+        <a href="#" class="icon-btn" title="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 12a10 10 0 10-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.1 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0022 12z"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div id="toastWrap"></div>
+
+<script>
+/* ============================================================
+   RANKNOVA — APP STATE & LOGIC
+   ============================================================ */
+
+const ICONS = {
+  speed:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h7l-1 8 11-14h-7l1-6z"/></svg>',
+  mobile:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>',
+  moon:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>',
+  form:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>',
+  author:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  url:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.07 0l2.83-2.83a5 5 0 00-7.07-7.07L11.5 4.5"/><path d="M14 11a5 5 0 00-7.07 0L4.1 13.83a5 5 0 007.07 7.07L12.5 19.5"/></svg>',
+  keyword:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
+  link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 17H7A5 5 0 017 7h2M15 7h2a5 5 0 010 10h-2M8 12h8"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg>',
+  chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 16v-5M12 16V8M17 16v-9"/></svg>',
+  mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 6l-10 7L2 6"/><path d="M2 6h20v12H2z"/></svg>',
+  share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>',
+  google:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
+  tech:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+  ai:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><path d="M8 15h8"/></svg>',
+  edu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/></svg>',
+  biz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>',
+  health:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 10-7.78 7.78L12 21l8.84-8.61a5.5 5.5 0 000-7.78z"/></svg>',
+  twitter:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
+  fb:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 12a10 10 0 10-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.1 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0022 12z"/></svg>',
+  linkedin:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.38-1.85 3.6 0 4.27 2.37 4.27 5.46zM5.34 7.43a2.07 2.07 0 110-4.13 2.07 2.07 0 010 4.13zM7.12 20.45H3.56V9h3.56z"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>'
+};
+
+const CATEGORY_COLORS = {
+  Technology:{c1:'#6D28D9',c2:'#9061F9',icon:'tech'},
+  AI:{c1:'#2563EB',c2:'#5B8DFB',icon:'ai'},
+  Education:{c1:'#C9A227',c2:'#E8C158',icon:'edu'},
+  Business:{c1:'#1E8E5A',c2:'#34C281',icon:'biz'},
+  Health:{c1:'#D6453D',c2:'#F0746C',icon:'health'}
+};
+
+const FEATURES = [
+  {icon:'speed',title:'Clean &amp; Fast Design',desc:'Lightweight markup and optimized assets for sub-second loads.'},
+  {icon:'mobile',title:'Mobile-Friendly Layout',desc:'Fully responsive on every screen, from phones to ultrawide.'},
+  {icon:'moon',title:'Dark &amp; Light Mode',desc:'Switch instantly between themes with one click.'},
+  {icon:'form',title:'Article Submission Form',desc:'Guided form with live SEO scoring and validation.'},
+  {icon:'author',title:'Author Profiles',desc:'Public profiles showcasing bio, articles and backlinks.'},
+  {icon:'url',title:'SEO-Friendly URLs',desc:'Clean, readable slugs generated for every published post.'},
+  {icon:'keyword',title:'Keyword Optimization',desc:'Built-in keyword density and readability suggestions.'},
+  {icon:'link',title:'Backlink Management',desc:'Track every outbound link and its anchor text per author.'},
+  {icon:'shield',title:'Spam Detection',desc:'Automatic flagging of link-stuffed or low-quality submissions.'},
+  {icon:'chart',title:'Analytics Dashboard',desc:'Live stats on articles, authors and category demand.'},
+  {icon:'mail',title:'Newsletter &amp; Sharing',desc:'Built-in subscription box and one-click social sharing.'},
+  {icon:'google',title:'Google Indexing Support',desc:'Sitemap-ready structure built for fast discovery.'}
+];
+
+const CATEGORIES = [
+  {name:'Technology',count:142},
+  {name:'AI',count:96},
+  {name:'Education',count:74},
+  {name:'Business',count:118},
+  {name:'Health',count:61}
+];
+
+let state = {
+  theme:'light',
+  adminOpen:false,
+  authors:[
+    {name:'Ayesha Raza',role:'Tech Columnist',bio:'Writes about web performance and frontend trends.',website:'ayesha.dev',articles:14,backlinks:14},
+    {name:'Daniel Cho',role:'AI Researcher',bio:'Covers applied machine learning and LLM tooling.',website:'danielcho.ai',articles:9,backlinks:9},
+    {name:'Maria Lopez',role:'EdTech Writer',bio:'Explores online learning platforms and pedagogy.',website:'marialopez.co',articles:11,backlinks:11},
+    {name:'Imran Sheikh',role:'Business Strategist',bio:'Writes on startups, growth and market trends.',website:'imransheikh.com',articles:17,backlinks:17}
+  ],
+  articles:[
+    {title:'7 SEO Trends Shaping Search in 2026',category:'Technology',author:'Ayesha Raza',excerpt:'From AI overviews to entity-based ranking, here is what is actually moving rankings this year.',readTime:'6 min',date:'Jun 12, 2026',slug:'seo-trends-shaping-search-2026',website:'ayesha.dev'},
+    {title:'How Small Teams Are Using AI Agents Today',category:'AI',author:'Daniel Cho',excerpt:'A practical look at agentic workflows replacing manual ops tasks inside lean startups.',readTime:'8 min',date:'Jun 10, 2026',slug:'small-teams-ai-agents-today',website:'danielcho.ai'},
+    {title:'The Case for Project-Based Online Learning',category:'Education',author:'Maria Lopez',excerpt:'Why outcome-driven curricula are outperforming traditional video-lecture formats.',readTime:'5 min',date:'Jun 7, 2026',slug:'case-for-project-based-online-learning',website:'marialopez.co'},
+    {title:'Bootstrapping vs Raising: A 2026 Founder Survey',category:'Business',author:'Imran Sheikh',excerpt:'Data from 200+ founders on funding choices in a tighter capital environment.',readTime:'7 min',date:'Jun 4, 2026',slug:'bootstrapping-vs-raising-founder-survey',website:'imransheikh.com'},
+    {title:'Sleep Tracking Wearables: What the Data Really Shows',category:'Health',author:'Ayesha Raza',excerpt:'Comparing consumer sleep wearables against clinical-grade benchmarks.',readTime:'6 min',date:'May 30, 2026',slug:'sleep-tracking-wearables-data',website:'ayesha.dev'},
+    {title:'Building a Backlink Strategy That Survives Algorithm Updates',category:'Technology',author:'Imran Sheikh',excerpt:'A resilient, white-hat approach to link building for long-term authority.',readTime:'9 min',date:'May 28, 2026',slug:'backlink-strategy-survives-algorithm-updates',website:'imransheikh.com'}
+  ],
+  pending:[
+    {id:1,title:'Voice Search Optimization for Local Businesses',category:'Business',author:'Hassan Tariq',email:'hassan@example.com',website:'hassantariq.com',words:620,links:2,flagged:false},
+    {id:2,title:'BUY CHEAP LINKS FAST RANK #1 TODAY',category:'Technology',author:'Unknown Sender',email:'links4u@spammail.com',website:'cheap-links-now.biz',words:80,links:9,flagged:true}
+  ],
+  activeFilter:'All',
+  subscribers:12400
+};
+
+function $(sel){return document.querySelector(sel);}
+function $all(sel){return document.querySelectorAll(sel);}
+
+function showToast(msg, isError){
+  const wrap = $('#toastWrap');
+  const t = document.createElement('div');
+  t.className = 'toast' + (isError ? ' error' : '');
+  t.innerHTML = (isError ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>' : ICONS.check) + '<span>'+msg+'</span>';
+  wrap.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateX(30px)'; t.style.transition='all .35s ease'; setTimeout(()=>t.remove(),350); }, 3200);
+}
+
+/* ---------- THEME ---------- */
+function applyTheme(){
+  document.body.setAttribute('data-theme', state.theme);
+  $('#themeIconSun').style.display = state.theme === 'light' ? 'block' : 'none';
+  $('#themeIconMoon').style.display = state.theme === 'dark' ? 'block' : 'none';
+}
+$('#themeToggle').addEventListener('click', ()=>{
+  state.theme = state.theme === 'light' ? 'dark' : 'light';
+  applyTheme();
+});
+
+/* ---------- MOBILE MENU ---------- */
+$('#hamburgerBtn').addEventListener('click', ()=>{
+  $('#mobileMenu').classList.toggle('show');
+});
+$all('#mobileMenu a').forEach(a=>a.addEventListener('click', ()=> $('#mobileMenu').classList.remove('show')));
+
+/* ---------- RENDER: FEATURES ---------- */
+function renderFeatures(){
+  const grid = $('#featuresGrid');
+  grid.innerHTML = FEATURES.map((f,i)=>{
+    const colors = [['#6D28D9','#9061F9'],['#2563EB','#5B8DFB'],['#C9A227','#E8C158']][i%3];
+    return `<div class="feature-card">
+      <div class="feature-icon" style="background:linear-gradient(135deg,${colors[0]},${colors[1]})">${ICONS[f.icon]}</div>
+      <h3>${f.title}</h3><p>${f.desc}</p>
+    </div>`;
+  }).join('');
+}
+
+/* ---------- RENDER: CATEGORIES ---------- */
+function renderCategories(){
+  const grid = $('#catGrid');
+  grid.innerHTML = CATEGORIES.map(c=>{
+    const col = CATEGORY_COLORS[c.name];
+    const liveCount = state.articles.filter(a=>a.category===c.name).length;
+    return `<div class="cat-card" data-cat="${c.name}" style="cursor:pointer">
+      <div class="cat-icon" style="background:linear-gradient(135deg,${col.c1},${col.c2})">${ICONS[col.icon]}</div>
+      <h3>${c.name}</h3><span>${c.count + liveCount} articles</span>
+    </div>`;
+  }).join('');
+  $all('.cat-card').forEach(card=>{
+    card.addEventListener('click', ()=>{
+      state.activeFilter = card.dataset.cat;
+      renderPosts();
+      $('#trending').scrollIntoView({behavior:'smooth'});
+    });
+  });
+}
+
+/* ---------- RENDER: FILTER PILLS + POSTS ---------- */
+function renderPills(){
+  const cats = ['All','Technology','AI','Education','Business','Health'];
+  $('#filterPills').innerHTML = cats.map(c=>
+    `<button class="pill ${state.activeFilter===c?'active':''}" data-cat="${c}">${c}</button>`
+  ).join('');
+  $all('.pill').forEach(p=>p.addEventListener('click', ()=>{
+    state.activeFilter = p.dataset.cat;
+    renderPills();
+    renderPosts();
+  }));
+}
+
+function renderPosts(){
+  const searchTerm = ($('#navSearch').value || '').toLowerCase().trim();
+  let list = state.articles.slice().reverse();
+  if(state.activeFilter !== 'All'){
+    list = list.filter(a=>a.category===state.activeFilter);
+  }
+  if(searchTerm){
+    list = list.filter(a => a.title.toLowerCase().includes(searchTerm) || a.category.toLowerCase().includes(searchTerm) || a.author.toLowerCase().includes(searchTerm));
+  }
+  $('#resultCount').textContent = list.length + ' article' + (list.length===1?'':'s');
+  const grid = $('#postGrid');
+  if(list.length === 0){
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">No articles match your search. Try a different keyword or category.</div>`;
+    return;
+  }
+  grid.innerHTML = list.map(a=>{
+    const col = CATEGORY_COLORS[a.category];
+    const initials = a.author.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    return `<div class="post-card">
+      <div class="post-cover" style="background:linear-gradient(135deg,${col.c1},${col.c2})">
+        <span class="post-cat-tag">${a.category}</span>
+        ${ICONS[col.icon]}
+      </div>
+      <div class="post-body">
+        <div class="post-meta-top"><span>${a.date}</span><span>•</span><span>${a.readTime} read</span></div>
+        <h3>${a.title}</h3>
+        <p>${a.excerpt}</p>
+        <span class="post-url">ranknova.com/${a.category.toLowerCase()}/${a.slug}</span>
+        <div class="post-footer">
+          <div class="post-author">
+            <div class="avatar" style="background:linear-gradient(135deg,${col.c1},${col.c2})">${initials}</div>
+            <span>${a.author}</span>
+          </div>
+          <div class="share-row">
+            <button title="Share on Twitter / X">${ICONS.twitter}</button>
+            <button title="Share on LinkedIn">${ICONS.linkedin}</button>
+            <button title="Share on Facebook">${ICONS.fb}</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  $all('.share-row button').forEach(b=>b.addEventListener('click', ()=> showToast('Share link copied to clipboard')));
+}
+
+$('#navSearch').addEventListener('input', renderPosts);
+
+/* ---------- RENDER: AUTHORS ---------- */
+function renderAuthors(){
+  const grid = $('#authorsGrid');
+  const palette = [['#6D28D9','#9061F9'],['#2563EB','#5B8DFB'],['#C9A227','#E8C158'],['#1E8E5A','#34C281']];
+  grid.innerHTML = state.authors.map((a,i)=>{
+    const initials = a.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    const col = palette[i % palette.length];
+    return `<div class="author-card">
+      <div class="avatar" style="background:linear-gradient(135deg,${col[0]},${col[1]})">${initials}</div>
+      <h3>${a.name}</h3>
+      <div class="role">${a.role}</div>
+      <p>${a.bio}</p>
+      <div class="author-stats">
+        <div><strong>${a.articles}</strong><span>ARTICLES</span></div>
+        <div><strong>${a.backlinks}</strong><span>BACKLINKS</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ---------- RENDER: ANALYTICS ---------- */
+function renderAnalytics(){
+  $('#aStat1').textContent = state.articles.length + CATEGORIES.reduce((s,c)=>s+c.count,0);
+  $('#aStat2').textContent = state.authors.length + 38;
+  $('#statArticles').textContent = state.articles.length + CATEGORIES.reduce((s,c)=>s+c.count,0);
+  $('#statAuthors').textContent = state.authors.length + 38;
+  $('#statBacklinks').textContent = state.authors.reduce((s,a)=>s+a.backlinks,0) + 412;
+
+  const months = ['Jan','Feb','Mar','Apr','May','Jun'];
+  const vals = [62,78,95,110,134,state.articles.length + 150];
+  const max = Math.max(...vals);
+  const bc = $('#barChart');
+  bc.innerHTML = months.map((m,i)=>`<div class="bcol"><i data-h="${(vals[i]/max*100).toFixed(0)}"></i><span>${m}</span></div>`).join('');
+  setTimeout(()=>{
+    $all('#barChart i').forEach(bar=> bar.style.height = bar.dataset.h + '%');
+  }, 150);
+
+  const total = CATEGORIES.reduce((s,c)=>s+c.count,0);
+  const cb = $('#catBars');
+  cb.innerHTML = CATEGORIES.map(c=>{
+    const col = CATEGORY_COLORS[c.name];
+    const pct = ((c.count/total)*100).toFixed(0);
+    return `<div class="cat-bar-row">
+      <div class="top"><span>${c.name}</span><span>${pct}%</span></div>
+      <div class="cat-track"><i data-w="${pct}" style="background:linear-gradient(90deg,${col.c1},${col.c2})"></i></div>
+    </div>`;
+  }).join('');
+  setTimeout(()=>{
+    $all('#catBars i').forEach(bar=> bar.style.width = bar.dataset.w + '%');
+  }, 150);
+}
+
+/* ---------- GAUGE + SPARKLINE ---------- */
+function animateGauge(){
+  const circumference = 339;
+  const targetScore = 64; // out of 100 scaled DA-like
+  const offset = circumference - (circumference * (targetScore/100));
+  setTimeout(()=>{ $('#gaugeFill').style.strokeDashoffset = offset; }, 300);
+
+  let n = 18;
+  const target = 64;
+  const num = $('#gaugeNum');
+  const step = setInterval(()=>{
+    n += 2;
+    if(n >= target){ n = target; clearInterval(step); }
+    num.textContent = n;
+  }, 45);
+
+  const sparkVals = [20,35,28,48,40,60,55,72,68,85,78,100];
+  const sparkWrap = $('#sparkBars');
+  sparkWrap.innerHTML = sparkVals.map(v=>`<i data-h="${v}"></i>`).join('');
+  setTimeout(()=>{
+    $all('#sparkBars i').forEach((bar,idx)=>{
+      setTimeout(()=>{
+        bar.style.opacity = '1';
+        bar.style.transform = 'scaleY(1)';
+        bar.style.height = bar.dataset.h + '%';
+      }, idx * 60);
+    });
+  }, 400);
+}
+
+/* ---------- SEO SCORE (submission form) ---------- */
+function computeSeoScore(title, content){
+  let score = 0;
+  const words = content.trim().split(/\s+/).filter(Boolean).length;
+  if(words >= 500) score += 40; else score += Math.round((words/500)*40);
+  if(title.length >= 30 && title.length <= 65) score += 20; else if(title.length > 0) score += 8;
+  const links = (content.match(/https?:\/\//g) || []).length;
+  if(links >= 1 && links <= 3) score += 20; else if(links === 0) score += 5;
+  if(content.toLowerCase().includes(title.split(' ')[0]?.toLowerCase() || '')) score += 10;
+  if(words >= 50) score += 10;
+  return Math.min(100, score);
+}
+
+function updateSeoMeter(){
+  const title = $('#fTitle').value;
+  const content = $('#fContent').value;
+  const score = computeSeoScore(title, content);
+  $('#seoBarFill').style.width = score + '%';
+  $('#seoScoreLabel').textContent = score + '/100';
+}
+['#fTitle','#fContent'].forEach(sel => $(sel).addEventListener('input', updateSeoMeter));
+
+/* ---------- SLUGIFY ---------- */
+function slugify(str){
+  return str.toLowerCase().trim().replace(/[^\w\s-]/g,'').replace(/\s+/g,'-').slice(0,60);
+}
+
+/* ---------- SUBMIT FORM ---------- */
+$('#submitForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  const name = $('#fName').value.trim();
+  const email = $('#fEmail').value.trim();
+  const website = $('#fWebsite').value.trim();
+  const category = $('#fCategory').value;
+  const title = $('#fTitle').value.trim();
+  const content = $('#fContent').value.trim();
+  const words = content.split(/\s+/).filter(Boolean).length;
+  const links = (content.match(/https?:\/\//g) || []).length;
+
+  const flagged = words < 50 || links > 3;
+
+  state.pending.push({
+    id: Date.now(),
+    title, category, author:name, email, website, words, links, flagged
+  });
+
+  renderAdmin();
+  showToast(flagged ? 'Submitted — flagged for manual spam review' : 'Article submitted for review!');
+  this.reset();
+  $('#seoBarFill').style.width = '0%';
+  $('#seoScoreLabel').textContent = '0/100';
+
+  if(!state.adminOpen){
+    state.adminOpen = true;
+    $('#adminSection').classList.add('show');
+    $('#adminToggleBtn').textContent = 'Close Admin Review Panel ↑';
+  }
+});
+
+/* ---------- ADMIN PANEL ---------- */
+$('#adminToggleBtn').addEventListener('click', ()=>{
+  state.adminOpen = !state.adminOpen;
+  $('#adminSection').classList.toggle('show', state.adminOpen);
+  $('#adminToggleBtn').textContent = state.adminOpen ? 'Close Admin Review Panel ↑' : 'Open Admin Review Panel →';
+});
+
+function renderAdmin(){
+  const list = $('#adminList');
+  if(state.pending.length === 0){
+    list.innerHTML = `<div class="empty-state">No pending submissions right now.</div>`;
+    return;
+  }
+  list.innerHTML = state.pending.map(p=>`
+    <div class="admin-row" data-id="${p.id}">
+      <div class="meta">
+        <h4>${p.title || '(untitled submission)'}</h4>
+        <p><span class="admin-tag tag-pending">Pending</span>${p.flagged ? '<span class="admin-tag tag-flag">Spam Risk</span>' : ''}
+        ${p.author || 'Unknown'} · ${p.category || 'Uncategorized'} · ${p.words} words · ${p.links} links</p>
+      </div>
+      <div class="admin-actions">
+        <button class="btn btn-sm btn-approve" data-action="approve" data-id="${p.id}">Approve</button>
+        <button class="btn btn-sm btn-reject" data-action="reject" data-id="${p.id}">Reject</button>
+      </div>
+    </div>
+  `).join('');
+
+  $all('[data-action]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = Number(btn.dataset.id);
+      const action = btn.dataset.action;
+      const idx = state.pending.findIndex(p=>p.id===id);
+      if(idx === -1) return;
+      const item = state.pending[idx];
+
+      if(action === 'approve'){
+        const cat = item.category || 'Technology';
+        state.articles.push({
+          title:item.title || 'Untitled Guest Post',
+          category:cat,
+          author:item.author || 'Guest Author',
+          excerpt:'Newly approved guest post — published with full backlink credit.',
+          readTime: Math.max(3, Math.round(item.words/180)) + ' min',
+          date:'Just now',
+          slug:slugify(item.title || 'guest-post-' + id),
+          website:item.website || ''
+        });
+        let author = state.authors.find(a=>a.name === item.author);
+        if(author){ author.articles++; author.backlinks++; }
+        else {
+          state.authors.push({name:item.author || 'Guest Author', role:'Contributing Author', bio:'New contributor on RankNova.', website:item.website || '', articles:1, backlinks:1});
+        }
+        showToast('Article approved and published!');
+      } else {
+        showToast('Submission rejected', true);
+      }
+
+      state.pending.splice(idx,1);
+      renderAdmin();
+      renderPosts();
+      renderCategories();
+      renderAuthors();
+      renderAnalytics();
+    });
+  });
+}
+
+/* ---------- NEWSLETTER ---------- */
+$('#newsletterForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  state.subscribers++;
+  $('#newsletterMsg').textContent = '🎉 Subscribed! Check your inbox for a confirmation email.';
+  showToast('Subscribed to RankNova newsletter');
+  this.reset();
+});
+
+/* ---------- CONTACT FORM ---------- */
+$('#contactForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  showToast('Message sent — we will reply within a day.');
+  this.reset();
+});
+
+/* ---------- FOOTER YEAR ---------- */
+$('#footerYear').textContent = `© ${new Date().getFullYear()} RankNova. All rights reserved.`;
+
+/* ---------- INIT ---------- */
+function init(){
+  applyTheme();
+  renderFeatures();
+  renderCategories();
+  renderPills();
+  renderPosts();
+  renderAuthors();
+  renderAdmin();
+  renderAnalytics();
+  animateGauge();
+}
+init();
+</script>
+</body>
+</html>

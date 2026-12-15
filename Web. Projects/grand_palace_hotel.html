@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grand Palace — Hotel & Bakery Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════
+   RESET & VARIABLES
+═══════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#C9973A;--gold-l:#F0C674;--gold-d:#9A6F28;--gold-xl:#FDF5E4;
+  --dark:#17100A;--charcoal:#241A0E;--brown:#3D2510;--warm:#6B4C2A;
+  --cream:#FDF8F0;--sand:#F5ECD9;--border:#E8D5B0;--muted:#9A8570;
+  --white:#FFFFFF;
+  --emerald:#1A6B4A;--emerald-l:#D4EDDA;
+  --ruby:#B91C1C;--ruby-l:#FEE2E2;
+  --sapphire:#1D4ED8;--sapphire-l:#DBEAFE;
+  --amber:#D97706;--amber-l:#FEF3C7;
+  --sidebar:260px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--dark);display:flex;min-height:100vh;overflow-x:hidden}
+
+/* ═══════ SIDEBAR ═══════ */
+.sidebar{
+  width:var(--sidebar);background:var(--charcoal);
+  position:fixed;left:0;top:0;bottom:0;z-index:100;
+  display:flex;flex-direction:column;
+  box-shadow:4px 0 24px rgba(0,0,0,.35);
+  transition:transform .3s ease;
+}
+.sb-brand{
+  padding:1.6rem 1.3rem;border-bottom:1px solid rgba(201,151,58,.18);
+  display:flex;align-items:center;gap:.9rem;
+}
+.sb-logo{
+  width:46px;height:46px;border-radius:12px;
+  background:linear-gradient(135deg,var(--gold),var(--gold-l));
+  display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;
+}
+.sb-title h1{font-family:'Playfair Display',serif;color:var(--gold-l);font-size:1.05rem;line-height:1.2}
+.sb-title p{color:rgba(201,151,58,.5);font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;margin-top:.2rem}
+.sb-nav{flex:1;padding:.8rem 0;overflow-y:auto}
+.sb-section{padding:.5rem 1.3rem .2rem;font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:rgba(201,151,58,.4);margin-top:.6rem}
+.sb-link{
+  display:flex;align-items:center;gap:.75rem;padding:.68rem 1.3rem;
+  color:#C4A882;text-decoration:none;font-size:.84rem;font-weight:500;
+  transition:all .18s;cursor:pointer;position:relative;border:none;background:none;width:100%;text-align:left;
+}
+.sb-link:hover{color:var(--gold-l);background:rgba(201,151,58,.08)}
+.sb-link.active{color:var(--gold-l);background:rgba(201,151,58,.12)}
+.sb-link.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold);border-radius:0 2px 2px 0}
+.sb-icon{font-size:1.05rem;width:20px;text-align:center;flex-shrink:0}
+.sb-badge{margin-left:auto;background:var(--ruby);color:#fff;font-size:.6rem;font-weight:700;padding:.1rem .45rem;border-radius:50px;min-width:18px;text-align:center}
+.sb-footer{padding:1rem 1.3rem;border-top:1px solid rgba(201,151,58,.12);font-size:.72rem;color:rgba(201,151,58,.35);line-height:1.6}
+
+/* ═══════ MAIN ═══════ */
+.main{margin-left:var(--sidebar);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{
+  background:rgba(253,248,240,.96);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);padding:.9rem 2rem;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:50;
+  box-shadow:0 2px 16px rgba(0,0,0,.05);
+}
+.tb-left h2{font-family:'Playfair Display',serif;font-size:1.25rem;color:var(--dark);line-height:1.2}
+.tb-left p{font-size:.75rem;color:var(--muted);margin-top:.1rem}
+.tb-right{display:flex;align-items:center;gap:1rem}
+.tb-clock{font-size:.8rem;color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+.tb-user{display:flex;align-items:center;gap:.55rem}
+.tb-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold-l));display:flex;align-items:center;justify-content:center;font-size:.9rem;color:var(--dark);font-weight:700}
+.tb-uname{font-size:.82rem;font-weight:600;color:var(--dark)}
+
+.page-content{padding:1.8rem 2rem;flex:1}
+
+/* ═══════ ALERTS ═══════ */
+#alert-box{position:fixed;top:80px;right:1.5rem;z-index:999;max-width:340px}
+.alert{padding:.85rem 1.1rem;border-radius:12px;font-size:.85rem;font-weight:500;margin-bottom:.6rem;display:flex;align-items:center;gap:.6rem;animation:slideIn .3s ease;box-shadow:0 4px 16px rgba(0,0,0,.1)}
+@keyframes slideIn{from{transform:translateX(120%);opacity:0}to{transform:none;opacity:1}}
+.alert-s{background:var(--emerald-l);color:#14532D;border-left:3px solid var(--emerald)}
+.alert-e{background:var(--ruby-l);color:#7F1D1D;border-left:3px solid var(--ruby)}
+.alert-w{background:var(--amber-l);color:#78350F;border-left:3px solid var(--amber)}
+
+/* ═══════ PAGE HEADER ═══════ */
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.6rem;flex-wrap:wrap;gap:.8rem}
+.ph h1{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--dark)}
+.ph p{color:var(--muted);font-size:.82rem;margin-top:.2rem}
+
+/* ═══════ STAT CARDS ═══════ */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:1.1rem;margin-bottom:1.8rem}
+.stat-card{
+  background:var(--white);border-radius:16px;padding:1.3rem 1.4rem;
+  border:1px solid var(--border);display:flex;align-items:center;gap:1rem;
+  transition:all .2s;cursor:default;
+}
+.stat-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.08);border-color:var(--gold)}
+.si{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
+.si-gold  {background:linear-gradient(135deg,#C9973A,#F0C674)}
+.si-green {background:linear-gradient(135deg,#166534,#22C55E)}
+.si-red   {background:linear-gradient(135deg,#991B1B,#F87171)}
+.si-blue  {background:linear-gradient(135deg,#1E3A8A,#60A5FA)}
+.si-purple{background:linear-gradient(135deg,#581C87,#C084FC)}
+.si-teal  {background:linear-gradient(135deg,#134E4A,#2DD4BF)}
+.si-orange{background:linear-gradient(135deg,#92400E,#FBBF24)}
+.si-pink  {background:linear-gradient(135deg,#9D174D,#F472B6)}
+.s-label{font-size:.7rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.s-val{font-size:1.8rem;font-weight:700;color:var(--dark);line-height:1.1;margin-top:.1rem}
+.s-sub{font-size:.72rem;color:var(--emerald);margin-top:.1rem;font-weight:500}
+
+/* ═══════ BUTTONS ═══════ */
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.55rem 1.1rem;border-radius:10px;font-family:'Inter',sans-serif;font-size:.82rem;font-weight:600;cursor:pointer;border:none;text-decoration:none;transition:all .2s;white-space:nowrap}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold-l));color:var(--dark);box-shadow:0 2px 8px rgba(201,151,58,.3)}
+.btn-gold:hover{opacity:.92;transform:translateY(-1px);box-shadow:0 4px 14px rgba(201,151,58,.4)}
+.btn-dark{background:var(--charcoal);color:#fff}
+.btn-dark:hover{background:var(--dark)}
+.btn-green{background:var(--emerald);color:#fff}
+.btn-green:hover{opacity:.9;transform:translateY(-1px)}
+.btn-red{background:var(--ruby);color:#fff}
+.btn-red:hover{opacity:.9}
+.btn-blue{background:var(--sapphire);color:#fff}
+.btn-blue:hover{opacity:.9}
+.btn-outline{background:transparent;color:var(--dark);border:1.5px solid var(--border)}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold-d)}
+.btn-sm{padding:.32rem .75rem;font-size:.76rem;border-radius:8px}
+.btn-lg{padding:.75rem 1.7rem;font-size:.93rem}
+.btn-w{width:100%;justify-content:center}
+
+/* ═══════ CARD ═══════ */
+.card{background:var(--white);border-radius:16px;border:1px solid var(--border);overflow:hidden;margin-bottom:1.2rem}
+.card-hd{padding:1rem 1.4rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-hd h3{font-family:'Playfair Display',serif;font-size:1rem;color:var(--dark)}
+.card-bd{padding:1.4rem}
+
+/* ═══════ TABLE ═══════ */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.83rem}
+thead th{background:var(--sand);padding:.72rem 1rem;text-align:left;font-size:.69rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);border-bottom:1px solid var(--border)}
+tbody td{padding:.8rem 1rem;border-bottom:1px solid #F5EDE0;vertical-align:middle}
+tbody tr:hover td{background:#FDFAF5}
+tbody tr:last-child td{border:none}
+
+/* ═══════ BADGES ═══════ */
+.badge{display:inline-block;padding:.18rem .65rem;border-radius:50px;font-size:.68rem;font-weight:700;letter-spacing:.02em}
+.b-available,.b-active,.b-delivered,.b-paid,.b-checkedout{background:var(--emerald-l);color:#14532D}
+.b-occupied,.b-cancelled,.b-inactive{background:var(--ruby-l);color:#7F1D1D}
+.b-reserved,.b-confirmed,.b-pending{background:var(--amber-l);color:#78350F}
+.b-maintenance,.b-reviewing{background:var(--sapphire-l);color:#1E3A8A}
+.b-checkedin,.b-ready,.b-approved{background:#D1FAE5;color:#064E3B}
+.b-preparing{background:#EDE9FE;color:#4C1D95}
+.b-gold{background:linear-gradient(135deg,var(--gold),var(--gold-l));color:var(--dark);font-weight:800}
+.b-unpaid{background:var(--ruby-l);color:#7F1D1D}
+
+/* ═══════ FORMS ═══════ */
+.fg{margin-bottom:1rem}
+.fl{display:block;font-size:.74rem;font-weight:700;color:var(--warm);margin-bottom:.35rem;text-transform:uppercase;letter-spacing:.05em}
+.fc{width:100%;padding:.65rem 1rem;border:1.5px solid var(--border);border-radius:10px;font-family:'Inter',sans-serif;font-size:.86rem;color:var(--dark);background:var(--cream);outline:none;transition:border-color .2s}
+.fc:focus{border-color:var(--gold);background:#fff;box-shadow:0 0 0 3px rgba(201,151,58,.1)}
+textarea.fc{resize:vertical;min-height:80px}
+.fr2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.fr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem}
+
+/* ═══════ FILTER TABS ═══════ */
+.ftabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.2rem}
+.ftab{padding:.38rem .95rem;border-radius:50px;font-size:.78rem;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:#fff;color:var(--muted);transition:all .2s}
+.ftab:hover,.ftab.on{background:var(--gold);color:var(--dark);border-color:var(--gold);box-shadow:0 2px 8px rgba(201,151,58,.3)}
+
+/* ═══════ MODAL ═══════ */
+.ov{display:none;position:fixed;inset:0;background:rgba(23,16,10,.65);z-index:300;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(4px)}
+.ov.open{display:flex}
+.modal{background:#fff;border-radius:20px;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.35);animation:mIn .25s ease}
+@keyframes mIn{from{transform:scale(.93);opacity:0}to{transform:none;opacity:1}}
+.m-hd{padding:1.2rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,var(--charcoal),var(--brown));border-radius:20px 20px 0 0}
+.m-hd h3{font-family:'Playfair Display',serif;color:var(--gold-l);font-size:1.1rem}
+.m-close{background:none;border:none;color:rgba(255,255,255,.5);font-size:1.3rem;cursor:pointer;line-height:1;padding:.2rem}
+.m-close:hover{color:#fff}
+.m-bd{padding:1.5rem}
+
+/* ═══════ ROOM GRID ═══════ */
+.room-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1.1rem}
+.room-card{background:var(--white);border-radius:16px;border:1px solid var(--border);overflow:hidden;transition:all .22s}
+.room-card:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(0,0,0,.1);border-color:var(--gold)}
+.rc-hd{padding:1.2rem;background:linear-gradient(135deg,var(--charcoal) 0%,var(--brown) 100%);display:flex;justify-content:space-between;align-items:flex-start}
+.rc-num{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--gold-l);line-height:1}
+.rc-type{font-size:.68rem;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.08em;margin-top:.2rem}
+.rc-bd{padding:1.1rem}
+.rc-price{font-size:1.05rem;font-weight:700;color:var(--dark)}
+.rc-price span{font-size:.7rem;color:var(--muted);font-weight:400}
+.amenity{display:inline-block;background:var(--sand);color:var(--warm);font-size:.67rem;padding:.15rem .5rem;border-radius:50px;margin:.1rem;border:1px solid var(--border)}
+
+/* ═══════ STAFF GRID ═══════ */
+.staff-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.1rem}
+.staff-card{background:var(--white);border-radius:16px;border:1px solid var(--border);padding:1.3rem;transition:all .2s}
+.staff-card:hover{box-shadow:0 8px 24px rgba(0,0,0,.08);border-color:var(--gold)}
+.s-avatar{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold-l));display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex-shrink:0}
+
+/* ═══════ BILL PRINT ═══════ */
+.bill-paper{background:#fff;border:2px solid var(--border);border-radius:16px;padding:2rem;max-width:580px;margin:0 auto}
+.bill-header{text-align:center;border-bottom:2px dashed var(--border);padding-bottom:1.2rem;margin-bottom:1.2rem}
+.bill-row{display:flex;justify-content:space-between;padding:.35rem 0;font-size:.88rem}
+.bill-row.total{border-top:2px solid var(--dark);font-weight:700;font-size:1rem;padding-top:.6rem;margin-top:.4rem}
+@media print{.sidebar,.topbar,.no-print{display:none!important}.main{margin-left:0!important}.page-content{padding:0!important}}
+
+/* ═══════ CHART BAR ═══════ */
+.chart-bar{display:flex;align-items:flex-end;gap:.5rem;height:120px;padding:.5rem 0}
+.bar{flex:1;background:linear-gradient(to top,var(--gold),var(--gold-l));border-radius:4px 4px 0 0;position:relative;min-width:24px;transition:height .4s ease}
+.bar-label{position:absolute;bottom:-1.4rem;left:50%;transform:translateX(-50%);font-size:.65rem;color:var(--muted);white-space:nowrap}
+.bar-val{position:absolute;top:-.3rem;left:50%;transform:translate(-50%,-100%);font-size:.65rem;font-weight:700;color:var(--gold-d)}
+
+/* ═══════ PAGES ═══════ */
+.page{display:none}.page.active{display:block}
+
+/* ═══════ BAKERY MENU ITEM ═══════ */
+.menu-item{border:1.5px solid var(--border);border-radius:14px;padding:1rem;text-align:center;cursor:pointer;transition:all .2s;background:var(--white)}
+.menu-item:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 6px 18px rgba(201,151,58,.15)}
+.menu-item.selected{border-color:var(--gold);background:var(--gold-xl);box-shadow:0 4px 14px rgba(201,151,58,.25)}
+.menu-emoji{font-size:2.2rem;margin-bottom:.5rem}
+.menu-name{font-weight:700;font-size:.88rem;color:var(--dark);margin-bottom:.2rem}
+.menu-price{font-weight:700;color:var(--gold-d);font-size:.9rem}
+
+/* ═══════ RESPONSIVE ═══════ */
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:none}
+  .main{margin-left:0}
+  .fr2,.fr3{grid-template-columns:1fr}
+}
+
+/* ═══════ SCROLLBAR ═══════ */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px}
+</style>
+</head>
+<body>
+
+<!-- ALERT BOX -->
+<div id="alert-box"></div>
+
+<!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sb-brand">
+    <div class="sb-logo">🏨</div>
+    <div class="sb-title">
+      <h1>Grand Palace</h1>
+      <p>Hotel & Bakery</p>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section">Main</div>
+    <button class="sb-link active" onclick="showPage('dashboard')"><span class="sb-icon">📊</span>Dashboard</button>
+
+    <div class="sb-section">Hotel</div>
+    <button class="sb-link" onclick="showPage('rooms')"><span class="sb-icon">🛏️</span>Rooms</button>
+    <button class="sb-link" onclick="showPage('bookings')"><span class="sb-icon">📅</span>Bookings</button>
+    <button class="sb-link" onclick="showPage('checkinout')"><span class="sb-icon">🔑</span>Check-in / Out</button>
+    <button class="sb-link" onclick="showPage('billing')"><span class="sb-icon">🧾</span>Billing</button>
+
+    <div class="sb-section">Bakery</div>
+    <button class="sb-link" onclick="showPage('menu')"><span class="sb-icon">🍰</span>Menu Items</button>
+    <button class="sb-link" onclick="showPage('orders')"><span class="sb-icon">📋</span>Orders <span class="sb-badge" id="pending-badge">0</span></button>
+
+    <div class="sb-section">Management</div>
+    <button class="sb-link" onclick="showPage('staff')"><span class="sb-icon">👥</span>Staff</button>
+    <button class="sb-link" onclick="showPage('reports')"><span class="sb-icon">📈</span>Reports & Analytics</button>
+  </nav>
+  <div class="sb-footer">Grand Palace Hotel & Bakery<br>Management System v2.0<br>© 2026 All Rights Reserved</div>
+</aside>
+
+<!-- ═══════════════════ MAIN ═══════════════════ -->
+<div class="main">
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="tb-left">
+    <h2 id="page-title">Dashboard</h2>
+    <p id="page-sub">Welcome back, Admin</p>
+  </div>
+  <div class="tb-right">
+    <span class="tb-clock" id="clock">00:00:00</span>
+    <div class="tb-user">
+      <div class="tb-avatar">A</div>
+      <span class="tb-uname">Admin</span>
+    </div>
+  </div>
+</header>
+
+<div class="page-content">
+
+<!-- ══════════════════════════════════════════
+     PAGE: DASHBOARD
+══════════════════════════════════════════ -->
+<div id="page-dashboard" class="page active">
+  <div class="stat-grid" id="dash-stats"></div>
+
+  <div style="display:flex;gap:.7rem;margin-bottom:1.6rem;flex-wrap:wrap" class="no-print">
+    <button class="btn btn-gold btn-lg" onclick="openModal('m-add-booking')">📅 New Booking</button>
+    <button class="btn btn-dark btn-lg" onclick="openModal('m-add-order')">🍰 New Order</button>
+    <button class="btn btn-outline btn-lg" onclick="showPage('rooms')">🛏️ Manage Rooms</button>
+    <button class="btn btn-outline btn-lg" onclick="showPage('staff')">👥 Manage Staff</button>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem">
+    <div class="card">
+      <div class="card-hd"><h3>📅 Recent Bookings</h3><button class="btn btn-outline btn-sm" onclick="showPage('bookings')">View All</button></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>#</th><th>Guest</th><th>Room</th><th>Status</th></tr></thead>
+        <tbody id="dash-bookings"></tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><h3>🍰 Recent Orders</h3><button class="btn btn-outline btn-sm" onclick="showPage('orders')">View All</button></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>#</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
+        <tbody id="dash-orders"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:0">
+    <div class="card-hd"><h3>🏨 Live Room Status</h3></div>
+    <div class="card-bd" id="dash-room-status" style="display:flex;gap:1rem;flex-wrap:wrap"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE: ROOMS
+══════════════════════════════════════════ -->
+<div id="page-rooms" class="page">
+  <div class="ph">
+    <div><h1>🛏️ Room Management</h1><p>Manage all hotel rooms and their availability</p></div>
+    <button class="btn btn-gold" onclick="openModal('m-add-room')">+ Add Room</button>
+  </div>
+  <div class="ftabs" id="room-ftabs">
+    <button class="ftab on" onclick="filterRooms(null,this)">All</button>
+    <button class="ftab" onclick="filterRooms('Available',this)">✅ Available</button>
+    <button class="ftab" onclick="filterRooms('Occupied',this)">🔴 Occupied</button>
+    <button class="ftab" onclick="filterRooms('Reserved',this)">🟡 Reserved</button>
+    <button class="ftab" onclick="filterRooms('Maintenance',this)">🔧 Maintenance</button>
+  </div>
+  <div class="room-grid" id="rooms-grid"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE: BOOKINGS
+══════════════════════════════════════════ -->
+<div id="page-bookings" class="page">
+  <div class="ph">
+    <div><h1>📅 Bookings</h1><p>View and manage all guest reservations</p></div>
+    <button class="btn btn-gold" onclick="openModal('m-add-booking')">+ New Booking</button>
+  </div>
+  <div class="ftabs">
+    <button class="ftab on" onclick="filterBookings(null,this)">All</button>
+    <button class="ftab" onclick="filterBookings('Confirmed',this)">📋 Confirmed</button>
+    <button class="ftab" onclick="filterBookings('CheckedIn',this)">✅ Checked In</button>
+    <button class="ftab" onclick="filterBookings('CheckedOut',this)">🚪 Checked Out</button>
+    <button class="ftab" onclick="filterBookings('Cancelled',this)">❌ Cancelled</button>
+  </div>
+  <div class="card">
+    <div class="tbl-wrap">
+      <table><thead><tr><th>#</th><th>Guest</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>Nights</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="bookings-tbody"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE: CHECK-IN / OUT
+══════════════════════════════════════════ -->
+<div id="page-checkinout" class="page">
+  <div class="ph"><div><h1>🔑 Check-in / Check-out</h1><p>Manage guest arrivals and departures</p></div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.4rem">
+    <!-- Check-in -->
+    <div class="card">
+      <div class="card-hd" style="background:linear-gradient(135deg,#14532D,#22C55E)">
+        <h3 style="color:#fff">✅ Pending Check-ins</h3>
+        <span class="badge" style="background:rgba(255,255,255,.2);color:#fff" id="ci-count">0</span>
+      </div>
+      <div id="ci-list" style="padding:.5rem"></div>
+    </div>
+    <!-- Check-out -->
+    <div class="card">
+      <div class="card-hd" style="background:linear-gradient(135deg,#1E3A8A,#60A5FA)">
+        <h3 style="color:#fff">🚪 Due Check-outs</h3>
+        <span class="badge" style="background:rgba(255,255,255,.2);color:#fff" id="co-count">0</span>
+      </div>
+      <div id="co-list" style="padding:.5rem"></div>
+    </div>
+  </div>
+  <!-- Currently Checked In -->
+  <div class="card">
+    <div class="card-hd"><h3>🏨 Currently Checked In Guests</h3></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Guest</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>Nights Left</th><th>Action</th></tr></thead>
+      <tbody id="current-guests"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE: BILLING
+══════════════════════════════════════════ -->
+<div id="page-billing" class="page">
+  <div class="ph">
+    <div><h1>🧾 Billing</h1><p>Invoice management and payment tracking</p></div>
+  </div>
+  <div class="stat-grid" style="grid-template-columns:repeat(3,1fr)">
+    <div class="stat-card"><div class="si si-green">💰</div><div><div class="s-label">Paid Revenue</div><div class="s-val" id="paid-rev" style="font-size:1.2rem">PKR 0</div></div></div>
+    <div class="stat-card"><div class="si si-red">⏳</div><div><div class="s-label">Pending Amount</div><div class="s-val" id="pend-rev" style="font-size:1.2rem">PKR 0</div></div></div>
+    <div class="stat-card"><div class="si si-gold">📄</div><div><div class="s-label">Total Bills</div><div class="s-val" id="total-bills">0</div></div></div>
+  </div>
+  <div class="card">
+    <div class="tbl-wrap">
+      <table><thead><tr><th>Bill #</th><th>Guest</th><th>Room</th><th>Room Charges</th><th>Bakery</th><th>Tax</th><th>Discount</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="bills-tbody"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE: BAKERY MENU
+══════════════════════════════════════════ -->
+<div id="page-menu" class="page">
+  <div class="ph">
+    <div><h1>🍰 Bakery Menu</h1><p>Manage food and beverage items</p></div>
+    <div style="display:flex;gap:.6rem">
+      <button class="btn btn-outline" onclick="showPage('orders')">📋 View Orders</button>
+      <button class="btn btn-gold" onclick="openModal('m-add-item')">+ Add Item</button>
+    </div>
+  </div>
+  <div id="menu-pages"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE: ORDERS
+══════════════════════════════════════════ -->
+<div id="page-orders" class="page">
+  <div class="ph">
+    <div><h1>📋 Bakery Orders</h1><p>Track and manage food orders</p></div>
+    <button class="btn btn-gold" onclick="openModal('m-add-order')">+ New Order</button>
+  </div>
+  <div class="ftabs">
+    <button class="ftab on" onclick="filterOrders(null,this)">All</button>
+    <button class="ftab" onclick="filterOrders('Pending',this)">⏳ Pending</button>
+    <button class="ftab" onclick="filterOrders('Preparing',this)">👨‍🍳 Preparing</button>
+    <button class="ftab" onclick="filterOrders('Ready',this)">✅ Ready</button>
+    <button class="ftab" onclick="filterOrders('Delivered',this)">🚀 Delivered</button>
+  </div>
+  <div class="card">
+    <div class="tbl-wrap">
+      <table><thead><tr><th>#</th><th>Customer</th><th>Room</th><th>Items</th><th>Total</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="orders-tbody"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE: STAFF
+══════════════════════════════════════════ -->
+<div id="page-staff" class="page">
+  <div class="ph">
+    <div><h1>👥 Staff Management</h1><p id="staff-salary-sub">Total monthly salary bill loading...</p></div>
+    <button class="btn btn-gold" onclick="openModal('m-add-staff')">+ Add Staff</button>
+  </div>
+  <div class="ftabs">
+    <button class="ftab on" onclick="filterStaff(null,this)">All</button>
+    <button class="ftab" onclick="filterStaff('Manager',this)">👔 Manager</button>
+    <button class="ftab" onclick="filterStaff('Chef',this)">👨‍🍳 Chef</button>
+    <button class="ftab" onclick="filterStaff('Receptionist',this)">💼 Receptionist</button>
+    <button class="ftab" onclick="filterStaff('Housekeeping',this)">🧹 Housekeeping</button>
+    <button class="ftab" onclick="filterStaff('Security',this)">🛡️ Security</button>
+  </div>
+  <div class="staff-grid" id="staff-grid"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE: REPORTS
+══════════════════════════════════════════ -->
+<div id="page-reports" class="page">
+  <div class="ph"><div><h1>📈 Reports & Analytics</h1><p>Business performance overview</p></div>
+    <button class="btn btn-outline no-print" onclick="window.print()">🖨️ Print Report</button>
+  </div>
+  <div class="stat-grid" id="rep-stats"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem">
+    <div class="card">
+      <div class="card-hd"><h3>💰 Monthly Revenue (Last 6 Months)</h3></div>
+      <div class="card-bd">
+        <div class="chart-bar" id="rev-chart" style="margin-bottom:2rem"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><h3>🍰 Top Bakery Items</h3></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Item</th><th>Orders</th><th>Revenue</th></tr></thead>
+        <tbody id="top-items"></tbody>
+      </table></div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem">
+    <div class="card">
+      <div class="card-hd"><h3>🛏️ Room Performance</h3></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Type</th><th>Count</th><th>Rate</th></tr></thead>
+        <tbody id="room-perf"></tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><h3>👥 Staff by Department</h3></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Role</th><th>Count</th><th>Salary/Month</th></tr></thead>
+        <tbody id="staff-rep"></tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /page-content -->
+</div><!-- /main -->
+
+<!-- ═══════════════════════════════════════
+     ALL MODALS
+═══════════════════════════════════════ -->
+
+<!-- ADD BOOKING -->
+<div class="ov" id="m-add-booking">
+<div class="modal" style="max-width:600px">
+  <div class="m-hd"><h3>📅 New Booking</h3><button class="m-close" onclick="closeModal('m-add-booking')">✕</button></div>
+  <div class="m-bd">
+    <div style="background:linear-gradient(135deg,var(--charcoal),var(--brown));border-radius:12px;padding:1rem;margin-bottom:1rem">
+      <p style="color:var(--gold-l);font-size:.8rem;font-weight:600;margin-bottom:.7rem">👤 Guest Information</p>
+      <div class="fr2">
+        <div class="fg"><label class="fl" style="color:rgba(255,255,255,.6)">Full Name *</label><input class="fc" id="b-name" placeholder="Muhammad Ahmed" required></div>
+        <div class="fg"><label class="fl" style="color:rgba(255,255,255,.6)">Phone *</label><input class="fc" id="b-phone" placeholder="0300-1234567"></div>
+      </div>
+      <div class="fr2">
+        <div class="fg"><label class="fl" style="color:rgba(255,255,255,.6)">Email</label><input class="fc" id="b-email" type="email" placeholder="guest@email.com"></div>
+        <div class="fg"><label class="fl" style="color:rgba(255,255,255,.6)">CNIC</label><input class="fc" id="b-cnic" placeholder="42301-1234567-1"></div>
+      </div>
+    </div>
+    <div class="fg"><label class="fl">Select Room *</label>
+      <select class="fc" id="b-room" onchange="updateBookingCalc()">
+        <option value="">-- Choose Available Room --</option>
+      </select>
+    </div>
+    <div class="fr2">
+      <div class="fg"><label class="fl">Check-in Date *</label><input class="fc" id="b-ci" type="date" onchange="updateBookingCalc()"></div>
+      <div class="fg"><label class="fl">Check-out Date *</label><input class="fc" id="b-co" type="date" onchange="updateBookingCalc()"></div>
+    </div>
+    <div class="fr2">
+      <div class="fg"><label class="fl">Adults</label><input class="fc" id="b-adults" type="number" value="1" min="1" max="10"></div>
+      <div class="fg"><label class="fl">Children</label><input class="fc" id="b-children" type="number" value="0" min="0" max="10"></div>
+    </div>
+    <div class="fg"><label class="fl">Notes</label><textarea class="fc" id="b-notes" placeholder="Special requests..."></textarea></div>
+    <div style="background:var(--sand);border-radius:12px;padding:1rem;margin-bottom:1rem;border:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between;font-size:.84rem;margin-bottom:.3rem"><span>Rate/night</span><span id="bc-rate">PKR 0</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:.84rem;margin-bottom:.3rem"><span>Nights</span><span id="bc-nights">0</span></div>
+      <div style="border-top:1px dashed var(--border);margin:.5rem 0"></div>
+      <div style="display:flex;justify-content:space-between;font-weight:700;font-size:1rem"><span>Total</span><span id="bc-total" style="color:var(--gold-d)">PKR 0</span></div>
+    </div>
+    <button class="btn btn-gold btn-w btn-lg" onclick="createBooking()">✅ Confirm Booking</button>
+  </div>
+</div>
+</div>
+
+<!-- ADD ROOM -->
+<div class="ov" id="m-add-room">
+<div class="modal">
+  <div class="m-hd"><h3>🛏️ Add New Room</h3><button class="m-close" onclick="closeModal('m-add-room')">✕</button></div>
+  <div class="m-bd">
+    <div class="fr2">
+      <div class="fg"><label class="fl">Room Number *</label><input class="fc" id="r-num" placeholder="101"></div>
+      <div class="fg"><label class="fl">Floor</label><input class="fc" id="r-floor" type="number" value="1" min="1"></div>
+    </div>
+    <div class="fr2">
+      <div class="fg"><label class="fl">Room Type *</label>
+        <select class="fc" id="r-type">
+          <option>Single</option><option>Double</option><option>Deluxe</option><option>Suite</option><option>Presidential</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">Status</label>
+        <select class="fc" id="r-status">
+          <option>Available</option><option>Maintenance</option>
+        </select>
+      </div>
+    </div>
+    <div class="fr2">
+      <div class="fg"><label class="fl">Price per Night (PKR) *</label><input class="fc" id="r-price" type="number" placeholder="5000" min="0"></div>
+      <div class="fg"><label class="fl">Max Capacity</label><input class="fc" id="r-cap" type="number" value="2" min="1"></div>
+    </div>
+    <div class="fg"><label class="fl">Description</label><input class="fc" id="r-desc" placeholder="Room description"></div>
+    <div class="fg"><label class="fl">Amenities (comma separated)</label><input class="fc" id="r-amen" placeholder="WiFi, AC, TV, Mini-bar"></div>
+    <button class="btn btn-gold btn-w" onclick="createRoom()" style="margin-top:.5rem">✅ Create Room</button>
+  </div>
+</div>
+</div>
+
+<!-- EDIT ROOM -->
+<div class="ov" id="m-edit-room">
+<div class="modal">
+  <div class="m-hd"><h3>✏️ Edit Room</h3><button class="m-close" onclick="closeModal('m-edit-room')">✕</button></div>
+  <div class="m-bd">
+    <input type="hidden" id="er-id">
+    <div class="fr2">
+      <div class="fg"><label class="fl">Room Number</label><input class="fc" id="er-num"></div>
+      <div class="fg"><label class="fl">Floor</label><input class="fc" id="er-floor" type="number"></div>
+    </div>
+    <div class="fr2">
+      <div class="fg"><label class="fl">Type</label>
+        <select class="fc" id="er-type"><option>Single</option><option>Double</option><option>Deluxe</option><option>Suite</option><option>Presidential</option></select>
+      </div>
+      <div class="fg"><label class="fl">Status</label>
+        <select class="fc" id="er-status"><option>Available</option><option>Occupied</option><option>Reserved</option><option>Maintenance</option></select>
+      </div>
+    </div>
+    <div class="fr2">
+      <div class="fg"><label class="fl">Price (PKR)</label><input class="fc" id="er-price" type="number"></div>
+      <div class="fg"><label class="fl">Capacity</label><input class="fc" id="er-cap" type="number"></div>
+    </div>
+    <div class="fg"><label class="fl">Description</label><input class="fc" id="er-desc"></div>
+    <div class="fg"><label class="fl">Amenities</label><input class="fc" id="er-amen"></div>
+    <button class="btn btn-gold btn-w" onclick="saveEditRoom()">💾 Save Changes</button>
+  </div>
+</div>
+</div>
+
+<!-- ADD ORDER -->
+<div class="ov" id="m-add-order">
+<div class="modal" style="max-width:680px">
+  <div class="m-hd"><h3>🍰 New Bakery Order</h3><button class="m-close" onclick="closeModal('m-add-order')">✕</button></div>
+  <div class="m-bd">
+    <div class="fr2">
+      <div class="fg"><label class="fl">Customer Name *</label><input class="fc" id="o-name" placeholder="Guest name"></div>
+      <div class="fg"><label class="fl">Room (optional)</label>
+        <select class="fc" id="o-room">
+          <option value="">Walk-in / Lobby</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg"><label class="fl">Select Items</label>
+      <div id="order-menu" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.7rem;max-height:260px;overflow-y:auto;padding:.3rem 0"></div>
+    </div>
+    <div id="order-cart" style="background:var(--sand);border-radius:12px;padding:1rem;margin:.8rem 0;min-height:50px;border:1px solid var(--border)">
+      <p style="color:var(--muted);font-size:.83rem;text-align:center">Add items above</p>
+    </div>
+    <div class="fg"><label class="fl">Notes</label><input class="fc" id="o-notes" placeholder="Special requests..."></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:.5rem">
+      <div style="font-size:1rem;font-weight:700">Total: <span id="o-total" style="color:var(--gold-d)">PKR 0</span></div>
+      <button class="btn btn-gold btn-lg" onclick="createOrder()" id="place-order-btn" disabled>🍰 Place Order</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ADD BAKERY ITEM -->
+<div class="ov" id="m-add-item">
+<div class="modal">
+  <div class="m-hd"><h3>🍞 Add Menu Item</h3><button class="m-close" onclick="closeModal('m-add-item')">✕</button></div>
+  <div class="m-bd">
+    <div class="fr2">
+      <div class="fg"><label class="fl">Item Name *</label><input class="fc" id="i-name" placeholder="Chocolate Cake"></div>
+      <div class="fg"><label class="fl">Emoji</label><input class="fc" id="i-emoji" placeholder="🎂" style="font-size:1.4rem"></div>
+    </div>
+    <div class="fr2">
+      <div class="fg"><label class="fl">Category *</label>
+        <select class="fc" id="i-cat">
+          <option>Pastry</option><option>Cake</option><option>Sandwich</option><option>Coffee</option>
+          <option>Beverage</option><option>Breakfast</option><option>Main Course</option><option>Salad</option>
+          <option>Pizza</option><option>Dessert</option><option>Bread</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">Price (PKR) *</label><input class="fc" id="i-price" type="number" placeholder="250" min="0"></div>
+    </div>
+    <div class="fg"><label class="fl">Prep Time (minutes)</label><input class="fc" id="i-prep" type="number" value="15" min="1"></div>
+    <div class="fg"><label class="fl">Description</label><input class="fc" id="i-desc" placeholder="Brief description..."></div>
+    <button class="btn btn-gold btn-w" onclick="createItem()" style="margin-top:.5rem">✅ Add to Menu</button>
+  </div>
+</div>
+</div>
+
+<!-- ADD STAFF -->
+<div class="ov" id="m-add-staff">
+<div class="modal">
+  <div class="m-hd"><h3>👤 Add Staff Member</h3><button class="m-close" onclick="closeModal('m-add-staff')">✕</button></div>
+  <div class="m-bd">
+    <div class="fr2">
+      <div class="fg"><label class="fl">Full Name *</label><input class="fc" id="s-name" placeholder="Muhammad Ali"></div>
+      <div class="fg"><label class="fl">Role *</label>
+        <select class="fc" id="s-role">
+          <option>Manager</option><option>Receptionist</option><option>Chef</option>
+          <option>Housekeeping</option><option>Security</option><option>Waiter</option>
+        </select>
+      </div>
+    </div>
+    <div class="fr2">
+      <div class="fg"><label class="fl">Phone</label><input class="fc" id="s-phone" placeholder="0300-1234567"></div>
+      <div class="fg"><label class="fl">Email</label><input class="fc" id="s-email" type="email" placeholder="staff@hotel.com"></div>
+    </div>
+    <div class="fr2">
+      <div class="fg"><label class="fl">Monthly Salary (PKR) *</label><input class="fc" id="s-salary" type="number" placeholder="40000"></div>
+      <div class="fg"><label class="fl">Shift</label>
+        <select class="fc" id="s-shift"><option>Morning</option><option>Evening</option><option>Night</option></select>
+      </div>
+    </div>
+    <button class="btn btn-gold btn-w" onclick="createStaff()" style="margin-top:.5rem">✅ Add Staff</button>
+  </div>
+</div>
+</div>
+
+<!-- EDIT STAFF -->
+<div class="ov" id="m-edit-staff">
+<div class="modal">
+  <div class="m-hd"><h3>✏️ Edit Staff</h3><button class="m-close" onclick="closeModal('m-edit-staff')">✕</button></div>
+  <div class="m-bd">
+    <input type="hidden" id="es-id">
+    <div class="fr2">
+      <div class="fg"><label class="fl">Name</label><input class="fc" id="es-name"></div>
+      <div class="fg"><label class="fl">Role</label>
+        <select class="fc" id="es-role"><option>Manager</option><option>Receptionist</option><option>Chef</option><option>Housekeeping</option><option>Security</option><option>Waiter</option></select>
+      </div>
+    </div>
+    <div class="fr2">
+      <div class="fg"><label class="fl">Phone</label><input class="fc" id="es-phone"></div>
+      <div class="fg"><label class="fl">Email</label><input class="fc" id="es-email"></div>
+    </div>
+    <div class="fr2">
+      <div class="fg"><label class="fl">Salary (PKR)</label><input class="fc" id="es-salary" type="number"></div>
+      <div class="fg"><label class="fl">Shift</label>
+        <select class="fc" id="es-shift"><option>Morning</option><option>Evening</option><option>Night</option></select>
+      </div>
+    </div>
+    <div class="fg"><label class="fl">Status</label>
+      <select class="fc" id="es-active"><option value="true">Active</option><option value="false">Inactive</option></select>
+    </div>
+    <button class="btn btn-gold btn-w" onclick="saveEditStaff()">💾 Save Changes</button>
+  </div>
+</div>
+</div>
+
+<!-- BILL DETAIL -->
+<div class="ov" id="m-bill">
+<div class="modal" style="max-width:600px">
+  <div class="m-hd"><h3>🧾 Invoice / Bill</h3><button class="m-close" onclick="closeModal('m-bill')">✕</button></div>
+  <div class="m-bd" id="bill-content"></div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     JAVASCRIPT — Full C#-style Logic
+═══════════════════════════════════════ -->
+<script>
+'use strict';
+// ══════════════════════════════════════════════
+//  DATA STORE  (localStorage persistence)
+// ══════════════════════════════════════════════
+const DB = {
+  get rooms()   { return JSON.parse(localStorage.getItem('gp_rooms')   || '[]') },
+  set rooms(v)  { localStorage.setItem('gp_rooms',   JSON.stringify(v)) },
+  get bookings(){ return JSON.parse(localStorage.getItem('gp_bookings')|| '[]') },
+  set bookings(v){ localStorage.setItem('gp_bookings',JSON.stringify(v)) },
+  get items()   { return JSON.parse(localStorage.getItem('gp_items')   || '[]') },
+  set items(v)  { localStorage.setItem('gp_items',   JSON.stringify(v)) },
+  get orders()  { return JSON.parse(localStorage.getItem('gp_orders')  || '[]') },
+  set orders(v) { localStorage.setItem('gp_orders',  JSON.stringify(v)) },
+  get staff()   { return JSON.parse(localStorage.getItem('gp_staff')   || '[]') },
+  set staff(v)  { localStorage.setItem('gp_staff',   JSON.stringify(v)) },
+  get bills()   { return JSON.parse(localStorage.getItem('gp_bills')   || '[]') },
+  set bills(v)  { localStorage.setItem('gp_bills',   JSON.stringify(v)) },
+  get counter() { return JSON.parse(localStorage.getItem('gp_counter') || '{"r":10,"b":10,"o":10,"s":10,"bill":10}') },
+  set counter(v){ localStorage.setItem('gp_counter', JSON.stringify(v)) },
+  nextId(key)   { const c=this.counter; c[key]=(c[key]||10)+1; this.counter=c; return c[key] },
+};
+
+// ══════════════════════════════════════════════
+//  SEED DATA
+// ══════════════════════════════════════════════
+function seed() {
+  if (DB.rooms.length) return;
+
+  DB.rooms = [
+    {id:1,num:'101',type:'Single',   status:'Available',  price:4500,  floor:1,cap:2,desc:'Cozy single room',emoji:'🛏️',amenities:['WiFi','AC','TV']},
+    {id:2,num:'102',type:'Single',   status:'Occupied',   price:4500,  floor:1,cap:2,desc:'Comfortable single',emoji:'🛏️',amenities:['WiFi','AC','TV']},
+    {id:3,num:'201',type:'Double',   status:'Available',  price:7500,  floor:2,cap:3,desc:'Spacious double room',emoji:'🛏️',amenities:['WiFi','AC','TV','Mini-bar']},
+    {id:4,num:'202',type:'Double',   status:'Reserved',   price:7500,  floor:2,cap:3,desc:'Garden view double',emoji:'🛏️',amenities:['WiFi','AC','TV','Mini-bar']},
+    {id:5,num:'301',type:'Deluxe',   status:'Available',  price:12000, floor:3,cap:2,desc:'Deluxe city view',emoji:'🏨',amenities:['WiFi','AC','TV','Mini-bar','Jacuzzi']},
+    {id:6,num:'302',type:'Deluxe',   status:'Maintenance',price:12000, floor:3,cap:2,desc:'Pool view deluxe',emoji:'🏨',amenities:['WiFi','AC','TV','Jacuzzi']},
+    {id:7,num:'401',type:'Suite',    status:'Available',  price:22000, floor:4,cap:4,desc:'Executive suite',emoji:'👑',amenities:['WiFi','AC','TV','Kitchen','Jacuzzi','Lounge']},
+    {id:8,num:'501',type:'Presidential',status:'Available',price:45000,floor:5,cap:6,desc:'Presidential suite',emoji:'🌟',amenities:['WiFi','AC','TV','Kitchen','Jacuzzi','Butler','Lounge']},
+  ];
+
+  DB.bookings = [
+    {id:101,roomId:2,guestName:'Ahmed Khan',phone:'0301-1111111',email:'ahmed@gmail.com',cnic:'42301-1111111-1',checkIn:today(),checkOut:addDays(today(),3),adults:2,children:0,rate:4500,total:13500,status:'CheckedIn',notes:'Early check-in requested',bookedAt:new Date().toISOString()},
+    {id:102,roomId:4,guestName:'Sara Ali',phone:'0312-2222222',email:'sara@gmail.com',cnic:'42201-2222222-2',checkIn:today(),checkOut:addDays(today(),5),adults:2,children:1,rate:7500,total:37500,status:'Confirmed',notes:'',bookedAt:new Date().toISOString()},
+    {id:103,roomId:2,guestName:'Previous Guest',phone:'0333-0000000',email:'',cnic:'',checkIn:addDays(today(),-5),checkOut:addDays(today(),-1),adults:1,children:0,rate:4500,total:18000,status:'CheckedOut',notes:'',bookedAt:new Date().toISOString()},
+  ];
+
+  DB.items = [
+    {id:1,name:'Croissant',cat:'Pastry',price:180,desc:'Buttery flaky croissant',emoji:'🥐',prep:10,available:true},
+    {id:2,name:'Chocolate Cake',cat:'Cake',price:850,desc:'Rich chocolate layer cake',emoji:'🎂',prep:45,available:true},
+    {id:3,name:'Club Sandwich',cat:'Sandwich',price:420,desc:'Triple-decker club sandwich',emoji:'🥪',prep:20,available:true},
+    {id:4,name:'Cappuccino',cat:'Coffee',price:250,desc:'Italian espresso with milk foam',emoji:'☕',prep:5,available:true},
+    {id:5,name:'Blueberry Muffin',cat:'Pastry',price:220,desc:'Fresh blueberry muffin',emoji:'🧁',prep:15,available:true},
+    {id:6,name:'Caesar Salad',cat:'Salad',price:380,desc:'Classic Caesar with croutons',emoji:'🥗',prep:15,available:true},
+    {id:7,name:'Pancakes Stack',cat:'Breakfast',price:350,desc:'3 fluffy pancakes maple syrup',emoji:'🥞',prep:20,available:true},
+    {id:8,name:'Cheese Pizza',cat:'Pizza',price:750,desc:'8-inch cheese pizza',emoji:'🍕',prep:30,available:true},
+    {id:9,name:'Grilled Chicken',cat:'Main Course',price:950,desc:'Herb-marinated grilled chicken',emoji:'🍗',prep:35,available:true},
+    {id:10,name:'Fruit Juice',cat:'Beverage',price:180,desc:'Fresh seasonal fruit juice',emoji:'🧃',prep:5,available:true},
+    {id:11,name:'Cheesecake',cat:'Dessert',price:420,desc:'New York style cheesecake',emoji:'🍰',prep:0,available:true},
+    {id:12,name:'Garlic Bread',cat:'Bread',price:160,desc:'Toasted garlic butter bread',emoji:'🍞',prep:10,available:true},
+  ];
+
+  DB.orders = [
+    {id:1001,roomId:2,roomNum:'102',customer:'Ahmed Khan',items:[{id:1,name:'Croissant',emoji:'🥐',qty:2,price:180},{id:4,name:'Cappuccino',emoji:'☕',qty:2,price:250}],total:860,notes:'',status:'Delivered',orderedAt:new Date(Date.now()-7200000).toISOString()},
+  ];
+
+  DB.staff = [
+    {id:201,name:'Muhammad Bilal',role:'Manager',phone:'0300-1111111',email:'bilal@hotel.com',salary:85000,shift:'Morning',active:true,emoji:'👔',joinDate:addDays(today(),-365)},
+    {id:202,name:'Ayesha Siddiqui',role:'Receptionist',phone:'0301-2222222',email:'ayesha@hotel.com',salary:45000,shift:'Morning',active:true,emoji:'💼',joinDate:addDays(today(),-200)},
+    {id:203,name:'Tariq Mehmood',role:'Chef',phone:'0302-3333333',email:'tariq@hotel.com',salary:60000,shift:'Morning',active:true,emoji:'👨‍🍳',joinDate:addDays(today(),-300)},
+    {id:204,name:'Fatima Noor',role:'Housekeeping',phone:'0303-4444444',email:'fatima@hotel.com',salary:35000,shift:'Morning',active:true,emoji:'🧹',joinDate:addDays(today(),-150)},
+    {id:205,name:'Kamran Sheikh',role:'Security',phone:'0304-5555555',email:'kamran@hotel.com',salary:40000,shift:'Night',active:true,emoji:'🛡️',joinDate:addDays(today(),-400)},
+    {id:206,name:'Zara Hussain',role:'Waiter',phone:'0305-6666666',email:'zara@hotel.com',salary:32000,shift:'Evening',active:true,emoji:'🍽️',joinDate:addDays(today(),-90)},
+  ];
+
+  DB.bills = [
+    {id:3001,bookingId:103,guest:'Previous Guest',roomNum:'102',roomCharges:18000,bakery:860,tax:1886,discount:0,paid:true,method:'Cash',createdAt:addDays(today(),-1)},
+  ];
+}
+
+// ══════════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════════
+function today(){ return new Date().toISOString().slice(0,10) }
+function addDays(d,n){ const dt=new Date(d); dt.setDate(dt.getDate()+n); return dt.toISOString().slice(0,10) }
+function fmtDate(d){ if(!d) return '—'; return new Date(d).toLocaleDateString('en-PK',{day:'2-digit',month:'short',year:'numeric'}) }
+function fmtTime(d){ if(!d) return ''; return new Date(d).toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit'}) }
+function nights(ci,co){ return Math.max(0,Math.round((new Date(co)-new Date(ci))/(86400000))) }
+function pkr(n){ return 'PKR '+Number(n||0).toLocaleString() }
+function uid(k){ return DB.nextId(k) }
+
+let _toastTimer;
+function toast(msg,type='s'){
+  const box=document.getElementById('alert-box');
+  const div=document.createElement('div');
+  div.className=`alert alert-${type}`;
+  div.textContent=(type==='s'?'✅ ':type==='e'?'❌ ':'⚠️ ')+msg;
+  box.appendChild(div);
+  setTimeout(()=>div.remove(),3500);
+}
+
+function openModal(id){ document.getElementById(id).classList.add('open') }
+function closeModal(id){ document.getElementById(id).classList.remove('open') }
+// Close on overlay click
+document.querySelectorAll('.ov').forEach(ov=>ov.addEventListener('click',e=>{ if(e.target===ov) ov.classList.remove('open') }));
+
+function badge(txt,extra=''){
+  const map={Available:'available',Occupied:'occupied',Reserved:'reserved',Maintenance:'maintenance',
+    Confirmed:'confirmed',CheckedIn:'checkedin',CheckedOut:'checkedout',Cancelled:'cancelled',
+    Pending:'pending',Preparing:'preparing',Ready:'ready',Delivered:'delivered',
+    Active:'active',Inactive:'inactive',paid:'paid',unpaid:'unpaid'};
+  const cls=map[txt]||txt.toLowerCase().replace(' ','');
+  return `<span class="badge b-${cls} ${extra}">${txt}</span>`;
+}
+
+function confirm2(msg){ return window.confirm(msg) }
+
+// ══════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════
+const PAGE_TITLES = {
+  dashboard:'Dashboard',rooms:'Room Management',bookings:'Bookings',
+  checkinout:'Check-in / Check-out',billing:'Billing & Invoices',
+  menu:'Bakery Menu',orders:'Bakery Orders',staff:'Staff Management',reports:'Reports & Analytics'
+};
+const PAGE_SUBS = {
+  dashboard:'Welcome back, Admin — Here\'s your hotel overview',
+  rooms:'Manage all rooms and availability',
+  bookings:'All guest reservations',
+  checkinout:'Manage arrivals and departures',
+  billing:'Invoice and payment tracking',
+  menu:'Food and beverage management',
+  orders:'Track and fulfill food orders',
+  staff:'Team management and payroll',
+  reports:'Business analytics and performance'
+};
+
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.sb-link').forEach(l=>l.classList.remove('active'));
+  document.querySelectorAll('.sb-link').forEach(l=>{
+    if(l.getAttribute('onclick')?.includes(`'${name}'`)) l.classList.add('active');
+  });
+  document.getElementById('page-title').textContent=PAGE_TITLES[name]||name;
+  document.getElementById('page-sub').textContent=PAGE_SUBS[name]||'';
+  const renders = {
+    dashboard:renderDashboard, rooms:renderRooms, bookings:renderBookings,
+    checkinout:renderCheckInOut, billing:renderBilling,
+    menu:renderMenu, orders:renderOrders, staff:renderStaff, reports:renderReports
+  };
+  if(renders[name]) renders[name]();
+}
+
+// ══════════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════════
+function renderDashboard(){
+  const rooms=DB.rooms, bookings=DB.bookings, orders=DB.orders, staff=DB.staff, bills=DB.bills;
+  const avail=rooms.filter(r=>r.status==='Available').length;
+  const occ=rooms.filter(r=>r.status==='Occupied').length;
+  const guests=bookings.filter(b=>b.status==='CheckedIn').length;
+  const ciToday=bookings.filter(b=>b.checkIn===today()&&b.status==='Confirmed').length;
+  const coToday=bookings.filter(b=>b.checkOut===today()&&b.status==='CheckedIn').length;
+  const pending=orders.filter(o=>o.status==='Pending'||o.status==='Preparing').length;
+  const revenue=bills.filter(b=>b.paid).reduce((s,b)=>s+(b.roomCharges+b.bakery+b.tax-b.discount),0);
+  const activeStaff=staff.filter(s=>s.active).length;
+
+  document.getElementById('dash-stats').innerHTML=`
+    <div class="stat-card"><div class="si si-gold">🛏️</div><div class="s-info"><div class="s-label">Total Rooms</div><div class="s-val">${rooms.length}</div><div class="s-sub">${avail} available</div></div></div>
+    <div class="stat-card"><div class="si si-green">✅</div><div class="s-info"><div class="s-label">Available</div><div class="s-val">${avail}</div><div class="s-sub">Ready to book</div></div></div>
+    <div class="stat-card"><div class="si si-red">🔴</div><div class="s-info"><div class="s-label">Occupied</div><div class="s-val">${occ}</div><div class="s-sub">Checked in</div></div></div>
+    <div class="stat-card"><div class="si si-blue">👤</div><div class="s-info"><div class="s-label">Current Guests</div><div class="s-val">${guests}</div><div class="s-sub">In house</div></div></div>
+    <div class="stat-card"><div class="si si-purple">📅</div><div class="s-info"><div class="s-label">Today Check-ins</div><div class="s-val">${ciToday}</div><div class="s-sub">Arriving today</div></div></div>
+    <div class="stat-card"><div class="si si-teal">🚪</div><div class="s-info"><div class="s-label">Today Check-outs</div><div class="s-val">${coToday}</div><div class="s-sub">Departing today</div></div></div>
+    <div class="stat-card"><div class="si si-orange">🍰</div><div class="s-info"><div class="s-label">Pending Orders</div><div class="s-val">${pending}</div><div class="s-sub">To be served</div></div></div>
+    <div class="stat-card"><div class="si si-pink">💰</div><div class="s-info"><div class="s-label">Total Revenue</div><div class="s-val" style="font-size:1.1rem">${pkr(revenue)}</div><div class="s-sub">All time paid</div></div></div>
+  `.replace(/class="s-info"/g,'');
+  // fix: remove wrapper
+  document.getElementById('dash-stats').querySelectorAll('.stat-card').forEach(c=>{
+    const info=c.querySelector('.s-info');
+    if(!info){
+      const items=c.children;
+      const wrapper=document.createElement('div');
+      for(let i=1;i<items.length;i++) wrapper.appendChild(items[i]);
+      c.appendChild(wrapper);
+    }
+  });
+
+  // Recent bookings
+  document.getElementById('dash-bookings').innerHTML=
+    bookings.slice(-5).reverse().map(b=>`<tr><td><strong>#${b.id}</strong></td><td>${b.guestName}</td><td>${getRoomNum(b.roomId)}</td><td>${badge(b.status)}</td></tr>`).join('')||'<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:1rem">No bookings</td></tr>';
+
+  // Recent orders
+  document.getElementById('dash-orders').innerHTML=
+    orders.slice(-5).reverse().map(o=>`<tr><td><strong>#${o.id}</strong></td><td>${o.customer}</td><td>${pkr(o.total)}</td><td>${badge(o.status)}</td></tr>`).join('')||'<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:1rem">No orders</td></tr>';
+
+  // Room status boxes
+  document.getElementById('dash-room-status').innerHTML=rooms.map(r=>{
+    const color={Available:'#D1FAE5',Occupied:'#FEE2E2',Reserved:'#FEF3C7',Maintenance:'#DBEAFE'}[r.status]||'#F3F4F6';
+    const tc={Available:'#065F46',Occupied:'#7F1D1D',Reserved:'#78350F',Maintenance:'#1E3A8A'}[r.status]||'#111';
+    return `<div style="padding:.6rem 1rem;border-radius:10px;background:${color};text-align:center;min-width:80px">
+      <div style="font-size:1.2rem">${r.emoji}</div>
+      <div style="font-weight:700;color:${tc};font-size:.85rem">${r.num}</div>
+      <div style="font-size:.68rem;color:${tc};opacity:.8">${r.status}</div>
+    </div>`;
+  }).join('');
+
+  updatePendingBadge();
+}
+
+function getRoomNum(id){ const r=DB.rooms.find(x=>x.id===id); return r?r.num:'—' }
+function getRoom(id){ return DB.rooms.find(x=>x.id===id) }
+
+// ══════════════════════════════════════════════
+//  ROOMS
+// ══════════════════════════════════════════════
+let roomFilter=null;
+function filterRooms(f,el){
+  roomFilter=f;
+  document.querySelectorAll('#room-ftabs .ftab').forEach(t=>t.classList.remove('on'));
+  if(el) el.classList.add('on');
+  renderRooms();
+}
+
+function renderRooms(){
+  let rooms=DB.rooms;
+  if(roomFilter) rooms=rooms.filter(r=>r.status===roomFilter);
+  document.getElementById('rooms-grid').innerHTML=rooms.length?rooms.map(r=>`
+    <div class="room-card">
+      <div class="rc-hd">
+        <div><div class="rc-num">${r.emoji} ${r.num}</div><div class="rc-type">${r.type} · Floor ${r.floor}</div></div>
+        ${badge(r.status)}
+      </div>
+      <div class="rc-bd">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem">
+          <div class="rc-price">${pkr(r.price)}<span>/night</span></div>
+          <div style="font-size:.75rem;color:var(--muted)">👤 Max ${r.cap}</div>
+        </div>
+        <p style="font-size:.78rem;color:var(--muted);margin-bottom:.6rem">${r.desc}</p>
+        <div style="margin-bottom:.9rem">${r.amenities.map(a=>`<span class="amenity">${a}</span>`).join('')}</div>
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+          <button class="btn btn-gold btn-sm" onclick="openEditRoom(${r.id})">✏️ Edit</button>
+          ${r.status==='Available'?`<button class="btn btn-green btn-sm" onclick="quickBook(${r.id})">📅 Book</button>`:''}
+          <button class="btn btn-red btn-sm" onclick="deleteRoom(${r.id})">🗑</button>
+        </div>
+      </div>
+    </div>
+  `).join(''):'<div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--muted)"><div style="font-size:3rem">🛏️</div><p>No rooms found</p></div>';
+}
+
+function createRoom(){
+  const num=document.getElementById('r-num').value.trim();
+  const price=parseFloat(document.getElementById('r-price').value);
+  if(!num||!price){ toast('Room number and price required','e'); return; }
+  const type=document.getElementById('r-type').value;
+  const emoji={Single:'🛏️',Double:'🛏️',Deluxe:'🏨',Suite:'👑',Presidential:'🌟'}[type]||'🛏️';
+  const rooms=DB.rooms;
+  rooms.push({
+    id:uid('r'), num, type, status:document.getElementById('r-status').value,
+    price, floor:parseInt(document.getElementById('r-floor').value)||1,
+    cap:parseInt(document.getElementById('r-cap').value)||2,
+    desc:document.getElementById('r-desc').value, emoji,
+    amenities:document.getElementById('r-amen').value.split(',').map(a=>a.trim()).filter(Boolean)
+  });
+  DB.rooms=rooms;
+  closeModal('m-add-room');
+  toast(`Room ${num} created!`);
+  renderRooms();
+  ['r-num','r-floor','r-price','r-cap','r-desc','r-amen'].forEach(id=>document.getElementById(id).value='');
+}
+
+function openEditRoom(id){
+  const r=getRoom(id);
+  if(!r) return;
+  document.getElementById('er-id').value=r.id;
+  document.getElementById('er-num').value=r.num;
+  document.getElementById('er-floor').value=r.floor;
+  document.getElementById('er-type').value=r.type;
+  document.getElementById('er-status').value=r.status;
+  document.getElementById('er-price').value=r.price;
+  document.getElementById('er-cap').value=r.cap;
+  document.getElementById('er-desc').value=r.desc;
+  document.getElementById('er-amen').value=r.amenities.join(', ');
+  openModal('m-edit-room');
+}
+
+function saveEditRoom(){
+  const id=parseInt(document.getElementById('er-id').value);
+  const rooms=DB.rooms;
+  const r=rooms.find(x=>x.id===id);
+  if(!r) return;
+  r.num=document.getElementById('er-num').value;
+  r.floor=parseInt(document.getElementById('er-floor').value);
+  r.type=document.getElementById('er-type').value;
+  r.status=document.getElementById('er-status').value;
+  r.price=parseFloat(document.getElementById('er-price').value);
+  r.cap=parseInt(document.getElementById('er-cap').value);
+  r.desc=document.getElementById('er-desc').value;
+  r.amenities=document.getElementById('er-amen').value.split(',').map(a=>a.trim()).filter(Boolean);
+  r.emoji={Single:'🛏️',Double:'🛏️',Deluxe:'🏨',Suite:'👑',Presidential:'🌟'}[r.type]||'🛏️';
+  DB.rooms=rooms;
+  closeModal('m-edit-room');
+  toast('Room updated!');
+  renderRooms();
+}
+
+function deleteRoom(id){
+  if(!confirm2('Delete this room? This cannot be undone.')) return;
+  DB.rooms=DB.rooms.filter(r=>r.id!==id);
+  toast('Room deleted.');
+  renderRooms();
+}
+
+function quickBook(roomId){
+  populateBookingRooms(roomId);
+  openModal('m-add-booking');
+}
+
+// ══════════════════════════════════════════════
+//  BOOKINGS
+// ══════════════════════════════════════════════
+function populateBookingRooms(preselect=null){
+  const sel=document.getElementById('b-room');
+  const avail=DB.rooms.filter(r=>r.status==='Available'||r.id===preselect);
+  sel.innerHTML='<option value="">-- Choose Available Room --</option>'+
+    avail.map(r=>`<option value="${r.id}" data-price="${r.price}">${r.emoji} Room ${r.num} — ${r.type} — ${pkr(r.price)}/night</option>`).join('');
+  if(preselect) sel.value=preselect;
+  // Set default dates
+  document.getElementById('b-ci').value=today();
+  document.getElementById('b-co').value=addDays(today(),1);
+  updateBookingCalc();
+}
+
+function updateBookingCalc(){
+  const sel=document.getElementById('b-room');
+  const opt=sel.options[sel.selectedIndex];
+  const price=opt?parseFloat(opt.dataset.price)||0:0;
+  const ci=document.getElementById('b-ci').value;
+  const co=document.getElementById('b-co').value;
+  const n=ci&&co?nights(ci,co):0;
+  document.getElementById('bc-rate').textContent=pkr(price);
+  document.getElementById('bc-nights').textContent=n;
+  document.getElementById('bc-total').textContent=pkr(price*n);
+}
+
+function createBooking(){
+  const name=document.getElementById('b-name').value.trim();
+  const phone=document.getElementById('b-phone').value.trim();
+  const roomId=parseInt(document.getElementById('b-room').value);
+  const ci=document.getElementById('b-ci').value;
+  const co=document.getElementById('b-co').value;
+  if(!name||!phone||!roomId||!ci||!co){ toast('Fill all required fields','e'); return; }
+  if(new Date(co)<=new Date(ci)){ toast('Check-out must be after check-in','e'); return; }
+  const room=getRoom(roomId);
+  if(!room){ toast('Room not found','e'); return; }
+  const n=nights(ci,co);
+  const total=room.price*n;
+  const bookings=DB.bookings;
+  bookings.push({
+    id:uid('b'), roomId, guestName:name, phone,
+    email:document.getElementById('b-email').value,
+    cnic:document.getElementById('b-cnic').value,
+    checkIn:ci, checkOut:co,
+    adults:parseInt(document.getElementById('b-adults').value)||1,
+    children:parseInt(document.getElementById('b-children').value)||0,
+    rate:room.price, total, status:'Confirmed',
+    notes:document.getElementById('b-notes').value,
+    bookedAt:new Date().toISOString()
+  });
+  DB.bookings=bookings;
+  // Mark room as reserved
+  const rooms=DB.rooms;
+  const r=rooms.find(x=>x.id===roomId);
+  if(r) r.status='Reserved';
+  DB.rooms=rooms;
+  closeModal('m-add-booking');
+  toast(`Booking confirmed for ${name}!`);
+  ['b-name','b-phone','b-email','b-cnic','b-notes'].forEach(id=>document.getElementById(id).value='');
+  renderBookings(); renderDashboard();
+}
+
+let bFilter=null;
+function filterBookings(f,el){
+  bFilter=f;
+  document.querySelectorAll('#page-bookings .ftab').forEach(t=>t.classList.remove('on'));
+  if(el) el.classList.add('on');
+  renderBookings();
+}
+
+function renderBookings(){
+  let bks=DB.bookings;
+  if(bFilter) bks=bks.filter(b=>b.status===bFilter);
+  bks=[...bks].reverse();
+  document.getElementById('bookings-tbody').innerHTML=bks.length?bks.map(b=>`
+    <tr>
+      <td><strong>#${b.id}</strong></td>
+      <td><div style="font-weight:600">${b.guestName}</div><div style="font-size:.72rem;color:var(--muted)">${b.phone}</div></td>
+      <td><span class="badge b-gold">Room ${getRoomNum(b.roomId)}</span><div style="font-size:.7rem;color:var(--muted)">${getRoom(b.roomId)?.type||''}</div></td>
+      <td>${fmtDate(b.checkIn)}</td>
+      <td>${fmtDate(b.checkOut)}</td>
+      <td style="text-align:center;font-weight:700">${nights(b.checkIn,b.checkOut)}</td>
+      <td><strong>${pkr(b.total)}</strong></td>
+      <td>${badge(b.status)}</td>
+      <td>
+        <div style="display:flex;gap:.3rem;flex-wrap:wrap">
+          ${b.status==='Confirmed'?`
+            <button class="btn btn-green btn-sm" onclick="doCheckIn(${b.id})">✅ Check In</button>
+            <button class="btn btn-red btn-sm" onclick="cancelBooking(${b.id})">Cancel</button>
+          `:''}
+          ${b.status==='CheckedIn'?`<button class="btn btn-blue btn-sm" onclick="doCheckOut(${b.id})">🚪 Check Out</button>`:''}
+          ${b.status==='CheckedOut'?`<button class="btn btn-outline btn-sm" onclick="generateBill(${b.id})">🧾 Bill</button>`:''}
+        </div>
+      </td>
+    </tr>
+  `).join(''):`<tr><td colspan="9" style="text-align:center;padding:2rem;color:var(--muted)">No bookings found</td></tr>`;
+}
+
+function doCheckIn(id){
+  const bks=DB.bookings; const b=bks.find(x=>x.id===id);
+  if(!b) return;
+  b.status='CheckedIn';
+  DB.bookings=bks;
+  const rooms=DB.rooms; const r=rooms.find(x=>x.id===b.roomId);
+  if(r) r.status='Occupied';
+  DB.rooms=rooms;
+  toast(`${b.guestName} checked in!`);
+  renderBookings(); renderCheckInOut(); renderDashboard();
+}
+
+function doCheckOut(id){
+  const bks=DB.bookings; const b=bks.find(x=>x.id===id);
+  if(!b) return;
+  b.status='CheckedOut';
+  DB.bookings=bks;
+  const rooms=DB.rooms; const r=rooms.find(x=>x.id===b.roomId);
+  if(r) r.status='Available';
+  DB.rooms=rooms;
+  generateBill(id);
+  toast(`${b.guestName} checked out! Bill generated.`);
+  renderBookings(); renderCheckInOut(); renderDashboard();
+}
+
+function cancelBooking(id){
+  if(!confirm2('Cancel this booking?')) return;
+  const bks=DB.bookings; const b=bks.find(x=>x.id===id);
+  if(!b) return;
+  b.status='Cancelled';
+  DB.bookings=bks;
+  const rooms=DB.rooms; const r=rooms.find(x=>x.id===b.roomId);
+  if(r&&r.status==='Reserved') r.status='Available';
+  DB.rooms=rooms;
+  toast('Booking cancelled.');
+  renderBookings(); renderDashboard();
+}
+
+// ══════════════════════════════════════════════
+//  CHECK-IN / OUT PAGE
+// ══════════════════════════════════════════════
+function renderCheckInOut(){
+  const bks=DB.bookings;
+  // Pending check-ins
+  const ciPending=bks.filter(b=>b.status==='Confirmed'&&b.checkIn<=today());
+  document.getElementById('ci-count').textContent=ciPending.length;
+  document.getElementById('ci-list').innerHTML=ciPending.length?ciPending.map(b=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:.9rem 1rem;border-bottom:1px solid var(--border)">
+      <div>
+        <div style="font-weight:700">${b.guestName}</div>
+        <div style="font-size:.75rem;color:var(--muted)">Room ${getRoomNum(b.roomId)} · ${b.phone}</div>
+        <div style="font-size:.72rem;color:var(--muted)">Check-in: ${fmtDate(b.checkIn)}</div>
+      </div>
+      <button class="btn btn-green btn-sm" onclick="doCheckIn(${b.id})">✅ Check In</button>
+    </div>
+  `).join(''):'<p style="text-align:center;color:var(--muted);padding:2rem;font-size:.85rem">No pending check-ins</p>';
+
+  // Due check-outs
+  const coPending=bks.filter(b=>b.status==='CheckedIn'&&b.checkOut<=today());
+  document.getElementById('co-count').textContent=coPending.length;
+  document.getElementById('co-list').innerHTML=coPending.length?coPending.map(b=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:.9rem 1rem;border-bottom:1px solid var(--border)">
+      <div>
+        <div style="font-weight:700">${b.guestName}</div>
+        <div style="font-size:.75rem;color:var(--muted)">Room ${getRoomNum(b.roomId)} · ${b.phone}</div>
+        <div style="font-size:.72rem;color:var(--red)">Due: ${fmtDate(b.checkOut)}</div>
+      </div>
+      <button class="btn btn-blue btn-sm" onclick="doCheckOut(${b.id})">🚪 Check Out</button>
+    </div>
+  `).join(''):'<p style="text-align:center;color:var(--muted);padding:2rem;font-size:.85rem">No due check-outs</p>';
+
+  // Currently checked in
+  const checkedIn=bks.filter(b=>b.status==='CheckedIn');
+  document.getElementById('current-guests').innerHTML=checkedIn.length?checkedIn.map(b=>{
+    const nleft=nights(today(),b.checkOut);
+    return`<tr>
+      <td><strong>${b.guestName}</strong><div style="font-size:.72rem;color:var(--muted)">${b.phone}</div></td>
+      <td><span class="badge b-gold">Room ${getRoomNum(b.roomId)}</span></td>
+      <td>${fmtDate(b.checkIn)}</td>
+      <td>${fmtDate(b.checkOut)}</td>
+      <td><span style="color:${nleft<=0?'var(--ruby)':'var(--emerald)'};font-weight:700">${nleft<=0?'OVERDUE':nleft+' nights'}</span></td>
+      <td><button class="btn btn-blue btn-sm" onclick="doCheckOut(${b.id})">🚪 Check Out</button></td>
+    </tr>`;
+  }).join(''):`<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--muted)">No guests currently checked in</td></tr>`;
+}
+
+// ══════════════════════════════════════════════
+//  BILLING
+// ══════════════════════════════════════════════
+function generateBill(bookingId){
+  const b=DB.bookings.find(x=>x.id===bookingId);
+  if(!b) return;
+  if(DB.bills.find(x=>x.bookingId===bookingId)) { showBill(DB.bills.find(x=>x.bookingId===bookingId).id); return; }
+  const room=getRoom(b.roomId);
+  const bakery=DB.orders.filter(o=>o.roomId===b.roomId&&o.status==='Delivered').reduce((s,o)=>s+o.total,0);
+  const subtotal=b.total+bakery;
+  const tax=subtotal*0.10;
+  const bills=DB.bills;
+  const bill={id:uid('bill'),bookingId:b.id,guest:b.guestName,roomNum:room?.num||'',
+    roomCharges:b.total,bakery,tax,discount:0,paid:false,method:'Cash',createdAt:today()};
+  bills.push(bill);
+  DB.bills=bills;
+  toast('Bill generated!');
+  showBill(bill.id);
+  renderBilling();
+}
+
+function showBill(id){
+  const bill=DB.bills.find(b=>b.id===id);
+  if(!bill) return;
+  const b=DB.bookings.find(x=>x.id===bill.bookingId);
+  const total=bill.roomCharges+bill.bakery+bill.tax-bill.discount;
+  document.getElementById('bill-content').innerHTML=`
+    <div class="bill-paper">
+      <div class="bill-header">
+        <div style="font-size:2rem;margin-bottom:.4rem">🏨</div>
+        <h2 style="font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--dark)">Grand Palace Hotel & Bakery</h2>
+        <p style="font-size:.78rem;color:var(--muted);margin-top:.2rem">Invoice / Folio</p>
+        <p style="font-size:.78rem;color:var(--muted)">Date: ${fmtDate(bill.createdAt)}</p>
+      </div>
+      <div style="margin-bottom:1rem">
+        <div class="bill-row"><span>Guest Name</span><strong>${bill.guest}</strong></div>
+        <div class="bill-row"><span>Room</span><strong>${bill.roomNum}</strong></div>
+        ${b?`<div class="bill-row"><span>Check-in</span><span>${fmtDate(b.checkIn)}</span></div>
+        <div class="bill-row"><span>Check-out</span><span>${fmtDate(b.checkOut)}</span></div>
+        <div class="bill-row"><span>Nights</span><span>${nights(b.checkIn,b.checkOut)}</span></div>`:''}
+      </div>
+      <div style="border-top:1px dashed var(--border);padding-top:1rem;margin-bottom:1rem">
+        <div class="bill-row"><span>Room Charges</span><span>${pkr(bill.roomCharges)}</span></div>
+        <div class="bill-row"><span>Bakery/Restaurant</span><span>${pkr(bill.bakery)}</span></div>
+        <div class="bill-row"><span>Service Tax (10%)</span><span>${pkr(bill.tax)}</span></div>
+        ${bill.discount?`<div class="bill-row" style="color:var(--emerald)"><span>Discount</span><span>-${pkr(bill.discount)}</span></div>`:''}
+        <div class="bill-row total"><span>TOTAL</span><span style="color:var(--gold-d)">${pkr(total)}</span></div>
+      </div>
+      <div style="text-align:center;margin-bottom:1rem">
+        <span class="badge ${bill.paid?'b-available':'b-unpaid'}" style="font-size:.85rem;padding:.3rem .9rem">${bill.paid?'✅ PAID':'⏳ UNPAID'}</span>
+        ${bill.paid?`<div style="font-size:.78rem;color:var(--muted);margin-top:.4rem">Paid via ${bill.method}</div>`:''}
+      </div>
+      ${!bill.paid?`
+        <div style="display:flex;gap:.5rem;margin-top:.8rem;flex-wrap:wrap">
+          <select id="pay-method" class="fc" style="flex:1"><option>Cash</option><option>Card</option><option>Online Transfer</option></select>
+          <input id="pay-disc" type="number" class="fc" style="width:100px;flex:none" placeholder="Discount" value="${bill.discount}">
+          <button class="btn btn-green" onclick="markPaid(${bill.id})">✅ Mark Paid</button>
+        </div>
+      `:''}
+      <button class="btn btn-outline btn-w no-print" onclick="window.print()" style="margin-top:.8rem">🖨️ Print Bill</button>
+    </div>
+  `;
+  openModal('m-bill');
+}
+
+function markPaid(billId){
+  const bills=DB.bills; const b=bills.find(x=>x.id===billId);
+  if(!b) return;
+  b.paid=true;
+  b.method=document.getElementById('pay-method').value;
+  b.discount=parseFloat(document.getElementById('pay-disc').value)||0;
+  DB.bills=bills;
+  toast('Payment recorded!');
+  closeModal('m-bill');
+  renderBilling();
+}
+
+function renderBilling(){
+  const bills=DB.bills;
+  const paid=bills.filter(b=>b.paid).reduce((s,b)=>s+(b.roomCharges+b.bakery+b.tax-b.discount),0);
+  const unpaid=bills.filter(b=>!b.paid).reduce((s,b)=>s+(b.roomCharges+b.bakery+b.tax-b.discount),0);
+  document.getElementById('paid-rev').textContent=pkr(paid);
+  document.getElementById('pend-rev').textContent=pkr(unpaid);
+  document.getElementById('total-bills').textContent=bills.length;
+  document.getElementById('bills-tbody').innerHTML=[...bills].reverse().map(b=>{
+    const total=b.roomCharges+b.bakery+b.tax-b.discount;
+    return`<tr>
+      <td><strong>#${b.id}</strong></td>
+      <td>${b.guest}</td>
+      <td>${b.roomNum}</td>
+      <td>${pkr(b.roomCharges)}</td>
+      <td>${pkr(b.bakery)}</td>
+      <td>${pkr(b.tax)}</td>
+      <td>${pkr(b.discount)}</td>
+      <td><strong>${pkr(total)}</strong></td>
+      <td>${badge(b.paid?'paid':'unpaid')}</td>
+      <td><button class="btn btn-outline btn-sm" onclick="showBill(${b.id})">🧾 View</button></td>
+    </tr>`;
+  }).join('')||`<tr><td colspan="10" style="text-align:center;padding:2rem;color:var(--muted)">No bills yet</td></tr>`;
+}
+
+// ══════════════════════════════════════════════
+//  BAKERY MENU
+// ══════════════════════════════════════════════
+function renderMenu(){
+  const items=DB.items;
+  const cats=[...new Set(items.map(i=>i.cat))];
+  document.getElementById('menu-pages').innerHTML=cats.map(cat=>{
+    const catItems=items.filter(i=>i.cat===cat);
+    return`<div class="card">
+      <div class="card-hd"><h3>${cat} (${catItems.length})</h3></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Item</th><th>Description</th><th>Price</th><th>Prep</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>${catItems.map(i=>`<tr>
+          <td><span style="font-size:1.3rem;margin-right:.4rem">${i.emoji}</span><strong>${i.name}</strong></td>
+          <td style="color:var(--muted);font-size:.8rem">${i.desc}</td>
+          <td><strong>${pkr(i.price)}</strong></td>
+          <td>⏱ ${i.prep}min</td>
+          <td>${badge(i.available?'Available':'Occupied')}</td>
+          <td><div style="display:flex;gap:.3rem">
+            <button class="btn ${i.available?'btn-outline':'btn-green'} btn-sm" onclick="toggleItem(${i.id})">${i.available?'Disable':'Enable'}</button>
+            <button class="btn btn-red btn-sm" onclick="deleteItem(${i.id})">🗑</button>
+          </div></td>
+        </tr>`).join('')}</tbody>
+      </table></div>
+    </div>`;
+  }).join('');
+}
+
+function createItem(){
+  const name=document.getElementById('i-name').value.trim();
+  const price=parseFloat(document.getElementById('i-price').value);
+  if(!name||!price){ toast('Name and price required','e'); return; }
+  const items=DB.items;
+  items.push({id:uid('i')||Date.now(),name,cat:document.getElementById('i-cat').value,price,
+    desc:document.getElementById('i-desc').value,emoji:document.getElementById('i-emoji').value||'🍽️',
+    prep:parseInt(document.getElementById('i-prep').value)||15,available:true});
+  DB.items=items;
+  closeModal('m-add-item');
+  toast(`${name} added to menu!`);
+  renderMenu();
+  ['i-name','i-emoji','i-price','i-desc'].forEach(id=>document.getElementById(id).value='');
+}
+
+function toggleItem(id){
+  const items=DB.items; const i=items.find(x=>x.id===id);
+  if(i) i.available=!i.available;
+  DB.items=items; toast(`${i.name} ${i.available?'enabled':'disabled'}.`); renderMenu();
+}
+
+function deleteItem(id){
+  if(!confirm2('Delete this item?')) return;
+  DB.items=DB.items.filter(i=>i.id!==id); toast('Item deleted.'); renderMenu();
+}
+
+// ══════════════════════════════════════════════
+//  ORDERS
+// ══════════════════════════════════════════════
+const orderCart={};
+function buildOrderModal(){
+  // Populate room dropdown
+  const sel=document.getElementById('o-room');
+  const occ=DB.rooms.filter(r=>r.status==='Occupied');
+  sel.innerHTML='<option value="">Walk-in / Lobby</option>'+
+    occ.map(r=>`<option value="${r.id}" data-num="${r.num}">Room ${r.num}</option>`).join('');
+
+  // Build menu
+  const avail=DB.items.filter(i=>i.available);
+  document.getElementById('order-menu').innerHTML=avail.map(i=>`
+    <div class="menu-item" id="mi-${i.id}" onclick="toggleOrderItem(${i.id},'${i.name}',${i.price},'${i.emoji}')">
+      <div class="menu-emoji">${i.emoji}</div>
+      <div class="menu-name">${i.name}</div>
+      <div class="menu-price">${pkr(i.price)}</div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:.4rem;margin-top:.5rem" onclick="event.stopPropagation()">
+        <button class="btn btn-outline btn-sm" style="padding:.2rem .55rem" onclick="changeQty(${i.id},-1)">−</button>
+        <span id="oqty-${i.id}" style="font-weight:700;min-width:18px;text-align:center">0</span>
+        <button class="btn btn-gold btn-sm" style="padding:.2rem .55rem" onclick="changeQty(${i.id},1)">+</button>
+      </div>
+    </div>
+  `).join('');
+
+  // Reset cart
+  Object.keys(orderCart).forEach(k=>delete orderCart[k]);
+  updateOrderCart();
+}
+
+function toggleOrderItem(id,name,price,emoji){ changeQty(id,1); }
+function changeQty(id,delta){
+  if(!orderCart[id]) orderCart[id]={name:'',price:0,emoji:'',qty:0};
+  const item=DB.items.find(i=>i.id===id);
+  if(item){ orderCart[id].name=item.name; orderCart[id].price=item.price; orderCart[id].emoji=item.emoji; }
+  orderCart[id].qty=Math.max(0,(orderCart[id].qty||0)+delta);
+  document.getElementById(`oqty-${id}`).textContent=orderCart[id].qty;
+  const card=document.getElementById(`mi-${id}`);
+  if(card) card.classList.toggle('selected',orderCart[id].qty>0);
+  updateOrderCart();
+}
+function updateOrderCart(){
+  const entries=Object.entries(orderCart).filter(([,v])=>v.qty>0);
+  const total=entries.reduce((s,[,v])=>s+v.price*v.qty,0);
+  document.getElementById('order-cart').innerHTML=entries.length?
+    entries.map(([,v])=>`<div style="display:flex;justify-content:space-between;font-size:.84rem;padding:.3rem 0;border-bottom:1px solid var(--border)"><span>${v.emoji} ${v.name} ×${v.qty}</span><strong>${pkr(v.price*v.qty)}</strong></div>`).join('')+
+    `<div style="display:flex;justify-content:flex-end;font-weight:700;margin-top:.5rem">Total: <span style="color:var(--gold-d);margin-left:.4rem">${pkr(total)}</span></div>`:
+    '<p style="color:var(--muted);font-size:.83rem;text-align:center">Add items above</p>';
+  document.getElementById('o-total').textContent=pkr(total);
+  document.getElementById('place-order-btn').disabled=entries.length===0;
+}
+
+function createOrder(){
+  const name=document.getElementById('o-name').value.trim();
+  if(!name){ toast('Customer name required','e'); return; }
+  const entries=Object.entries(orderCart).filter(([,v])=>v.qty>0);
+  if(!entries.length){ toast('Add at least one item','e'); return; }
+  const sel=document.getElementById('o-room');
+  const opt=sel.options[sel.selectedIndex];
+  const roomId=sel.value?parseInt(sel.value):null;
+  const roomNum=opt?.dataset?.num||'';
+  const items=entries.map(([id,v])=>({id:parseInt(id),name:v.name,emoji:v.emoji,qty:v.qty,price:v.price}));
+  const total=items.reduce((s,i)=>s+i.price*i.qty,0);
+  const orders=DB.orders;
+  orders.push({id:uid('o'),roomId,roomNum,customer:name,items,total,
+    notes:document.getElementById('o-notes').value,status:'Pending',orderedAt:new Date().toISOString()});
+  DB.orders=orders;
+  closeModal('m-add-order');
+  toast(`Order placed for ${name}!`);
+  updatePendingBadge();
+  renderOrders();
+  document.getElementById('o-name').value='';
+}
+
+let ordFilter=null;
+function filterOrders(f,el){
+  ordFilter=f;
+  document.querySelectorAll('#page-orders .ftab').forEach(t=>t.classList.remove('on'));
+  if(el) el.classList.add('on');
+  renderOrders();
+}
+
+function renderOrders(){
+  let ords=DB.orders;
+  if(ordFilter) ords=ords.filter(o=>o.status===ordFilter);
+  ords=[...ords].reverse();
+  document.getElementById('orders-tbody').innerHTML=ords.length?ords.map(o=>{
+    const next={Pending:'Preparing',Preparing:'Ready',Ready:'Delivered'}[o.status];
+    const lbl={Pending:'👨‍🍳 Start',Preparing:'✅ Ready',Ready:'🚀 Deliver'}[o.status];
+    return`<tr>
+      <td><strong>#${o.id}</strong></td>
+      <td>${o.customer}</td>
+      <td>${o.roomNum?`Room ${o.roomNum}`:'Walk-in'}</td>
+      <td style="font-size:.78rem">${o.items.map(i=>`${i.emoji}${i.name}×${i.qty}`).join(' · ')}</td>
+      <td><strong>${pkr(o.total)}</strong></td>
+      <td style="font-size:.75rem;color:var(--muted)">${fmtTime(o.orderedAt)}</td>
+      <td>${badge(o.status)}</td>
+      <td><div style="display:flex;gap:.3rem">
+        ${next?`<button class="btn btn-gold btn-sm" onclick="advanceOrder(${o.id},'${next}')">${lbl}</button>`:''}
+        ${o.status==='Pending'?`<button class="btn btn-red btn-sm" onclick="cancelOrder(${o.id})">Cancel</button>`:''}
+      </div></td>
+    </tr>`;
+  }).join(''):`<tr><td colspan="8" style="text-align:center;padding:2rem;color:var(--muted)">No orders found</td></tr>`;
+  updatePendingBadge();
+}
+
+function advanceOrder(id,status){
+  const ords=DB.orders; const o=ords.find(x=>x.id===id);
+  if(o) o.status=status;
+  DB.orders=ords;
+  toast(`Order #${id} → ${status}`);
+  renderOrders();
+}
+function cancelOrder(id){
+  const ords=DB.orders; const o=ords.find(x=>x.id===id);
+  if(o) o.status='Cancelled';
+  DB.orders=ords;
+  toast('Order cancelled.');
+  renderOrders();
+}
+function updatePendingBadge(){
+  const cnt=DB.orders.filter(o=>o.status==='Pending'||o.status==='Preparing').length;
+  document.getElementById('pending-badge').textContent=cnt||'';
+  document.getElementById('pending-badge').style.display=cnt?'':'none';
+}
+
+// ══════════════════════════════════════════════
+//  STAFF
+// ══════════════════════════════════════════════
+let staffFilter=null;
+function filterStaff(f,el){
+  staffFilter=f;
+  document.querySelectorAll('#page-staff .ftab').forEach(t=>t.classList.remove('on'));
+  if(el) el.classList.add('on');
+  renderStaff();
+}
+
+function renderStaff(){
+  let st=DB.staff;
+  if(staffFilter) st=st.filter(s=>s.role===staffFilter);
+  const total=DB.staff.filter(s=>s.active).reduce((sum,s)=>sum+s.salary,0);
+  document.getElementById('staff-salary-sub').textContent=`Total monthly salary bill: ${pkr(total)}`;
+  document.getElementById('staff-grid').innerHTML=st.length?st.map(s=>`
+    <div class="staff-card">
+      <div style="display:flex;align-items:center;gap:.9rem;margin-bottom:1rem">
+        <div class="s-avatar">${s.emoji}</div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:.97rem">${s.name}</div>
+          <div style="font-size:.75rem;color:var(--muted)">${s.role} · ${s.shift} Shift</div>
+        </div>
+        ${badge(s.active?'Active':'Inactive')}
+      </div>
+      <div style="font-size:.8rem;color:var(--muted);margin-bottom:.2rem">📞 ${s.phone||'—'}</div>
+      <div style="font-size:.8rem;color:var(--muted);margin-bottom:.2rem">✉️ ${s.email||'—'}</div>
+      <div style="font-size:.8rem;color:var(--muted);margin-bottom:.8rem">📅 Joined: ${fmtDate(s.joinDate)}</div>
+      <div style="background:var(--sand);border-radius:10px;padding:.65rem;text-align:center;margin-bottom:.9rem;border:1px solid var(--border)">
+        <div style="font-size:.68rem;color:var(--muted)">Monthly Salary</div>
+        <div style="font-size:1.15rem;font-weight:700;color:var(--gold-d)">${pkr(s.salary)}</div>
+      </div>
+      <div style="display:flex;gap:.5rem">
+        <button class="btn btn-gold btn-sm" style="flex:1;justify-content:center" onclick="openEditStaff(${s.id})">✏️ Edit</button>
+        <button class="btn btn-red btn-sm" onclick="deleteStaff(${s.id})">🗑</button>
+      </div>
+    </div>
+  `).join(''):'<div style="text-align:center;padding:3rem;color:var(--muted);grid-column:1/-1"><div style="font-size:3rem">👥</div><p>No staff found</p></div>';
+}
+
+function createStaff(){
+  const name=document.getElementById('s-name').value.trim();
+  const salary=parseFloat(document.getElementById('s-salary').value);
+  if(!name||!salary){ toast('Name and salary required','e'); return; }
+  const role=document.getElementById('s-role').value;
+  const emoji={Manager:'👔',Receptionist:'💼',Chef:'👨‍🍳',Housekeeping:'🧹',Security:'🛡️',Waiter:'🍽️'}[role]||'👤';
+  const st=DB.staff;
+  st.push({id:uid('s'),name,role,phone:document.getElementById('s-phone').value,
+    email:document.getElementById('s-email').value,salary,shift:document.getElementById('s-shift').value,
+    active:true,emoji,joinDate:today()});
+  DB.staff=st;
+  closeModal('m-add-staff');
+  toast(`${name} added to staff!`);
+  renderStaff();
+  ['s-name','s-phone','s-email','s-salary'].forEach(id=>document.getElementById(id).value='');
+}
+
+function openEditStaff(id){
+  const s=DB.staff.find(x=>x.id===id);
+  if(!s) return;
+  document.getElementById('es-id').value=s.id;
+  document.getElementById('es-name').value=s.name;
+  document.getElementById('es-role').value=s.role;
+  document.getElementById('es-phone').value=s.phone;
+  document.getElementById('es-email').value=s.email;
+  document.getElementById('es-salary').value=s.salary;
+  document.getElementById('es-shift').value=s.shift;
+  document.getElementById('es-active').value=String(s.active);
+  openModal('m-edit-staff');
+}
+
+function saveEditStaff(){
+  const id=parseInt(document.getElementById('es-id').value);
+  const st=DB.staff; const s=st.find(x=>x.id===id);
+  if(!s) return;
+  s.name=document.getElementById('es-name').value;
+  s.role=document.getElementById('es-role').value;
+  s.phone=document.getElementById('es-phone').value;
+  s.email=document.getElementById('es-email').value;
+  s.salary=parseFloat(document.getElementById('es-salary').value);
+  s.shift=document.getElementById('es-shift').value;
+  s.active=document.getElementById('es-active').value==='true';
+  s.emoji={Manager:'👔',Receptionist:'💼',Chef:'👨‍🍳',Housekeeping:'🧹',Security:'🛡️',Waiter:'🍽️'}[s.role]||'👤';
+  DB.staff=st;
+  closeModal('m-edit-staff');
+  toast('Staff updated!');
+  renderStaff();
+}
+
+function deleteStaff(id){
+  if(!confirm2('Remove this staff member?')) return;
+  DB.staff=DB.staff.filter(s=>s.id!==id);
+  toast('Staff removed.');
+  renderStaff();
+}
+
+// ══════════════════════════════════════════════
+//  REPORTS
+// ══════════════════════════════════════════════
+function renderReports(){
+  const rooms=DB.rooms, bks=DB.bookings, ords=DB.orders, st=DB.staff, bills=DB.bills;
+  const paidRev=bills.filter(b=>b.paid).reduce((s,b)=>s+(b.roomCharges+b.bakery+b.tax-b.discount),0);
+  const occupancy=rooms.length?Math.round(rooms.filter(r=>r.status==='Occupied').length/rooms.length*100):0;
+  const avgStay=bks.length?bks.reduce((s,b)=>s+nights(b.checkIn,b.checkOut),0)/bks.length:0;
+  const salaryBill=st.filter(s=>s.active).reduce((sum,s)=>sum+s.salary,0);
+
+  document.getElementById('rep-stats').innerHTML=`
+    <div class="stat-card"><div class="si si-green">💰</div><div><div class="s-label">Total Revenue</div><div class="s-val" style="font-size:1.1rem">${pkr(paidRev)}</div></div></div>
+    <div class="stat-card"><div class="si si-blue">📊</div><div><div class="s-label">Occupancy Rate</div><div class="s-val">${occupancy}%</div></div></div>
+    <div class="stat-card"><div class="si si-gold">📅</div><div><div class="s-label">Total Bookings</div><div class="s-val">${bks.length}</div></div></div>
+    <div class="stat-card"><div class="si si-teal">🍰</div><div><div class="s-label">Total Orders</div><div class="s-val">${ords.length}</div></div></div>
+    <div class="stat-card"><div class="si si-purple">🌙</div><div><div class="s-label">Avg Stay</div><div class="s-val">${avgStay.toFixed(1)} nights</div></div></div>
+    <div class="stat-card"><div class="si si-orange">👥</div><div><div class="s-label">Salary/Month</div><div class="s-val" style="font-size:1.1rem">${pkr(salaryBill)}</div></div></div>
+  `;
+
+  // Revenue bar chart (last 6 months simulated)
+  const monthLabels=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const now=new Date();
+  const months=Array.from({length:6},(_,i)=>new Date(now.getFullYear(),now.getMonth()-5+i,1));
+  const revData=months.map(m=>bills.filter(b=>b.paid&&new Date(b.createdAt).getMonth()===m.getMonth()).reduce((s,b)=>s+(b.roomCharges+b.bakery+b.tax-b.discount),0));
+  const maxRev=Math.max(...revData,1);
+  document.getElementById('rev-chart').innerHTML=revData.map((v,i)=>`
+    <div class="bar" style="height:${Math.max(8,Math.round(v/maxRev*100))}%" title="${pkr(v)}">
+      <span class="bar-val">${v>0?Math.round(v/1000)+'K':''}</span>
+      <span class="bar-label">${monthLabels[months[i].getMonth()]}</span>
+    </div>
+  `).join('');
+
+  // Top bakery items
+  const itemSales={};
+  ords.forEach(o=>o.items.forEach(i=>{
+    if(!itemSales[i.name]) itemSales[i.name]={qty:0,rev:0,emoji:i.emoji};
+    itemSales[i.name].qty+=i.qty; itemSales[i.name].rev+=i.price*i.qty;
+  }));
+  const topItems=Object.entries(itemSales).sort((a,b)=>b[1].qty-a[1].qty).slice(0,5);
+  document.getElementById('top-items').innerHTML=topItems.length?topItems.map(([name,d])=>`
+    <tr><td>${d.emoji} ${name}</td><td style="text-align:center;font-weight:700">${d.qty}</td><td>${pkr(d.rev)}</td></tr>
+  `).join(''):'<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:1rem">No orders yet</td></tr>';
+
+  // Room performance
+  const types=[...new Set(rooms.map(r=>r.type))];
+  document.getElementById('room-perf').innerHTML=types.map(t=>{
+    const tr=rooms.filter(r=>r.type===t);
+    const occ=tr.filter(r=>r.status==='Occupied').length;
+    return`<tr><td>${t}</td><td>${tr.length} rooms</td><td>${tr.length?Math.round(occ/tr.length*100):0}% occ.</td></tr>`;
+  }).join('');
+
+  // Staff by role
+  const roles=[...new Set(st.map(s=>s.role))];
+  document.getElementById('staff-rep').innerHTML=roles.map(r=>{
+    const rs=st.filter(s=>s.role===r&&s.active);
+    const sal=rs.reduce((sum,s)=>sum+s.salary,0);
+    return`<tr><td>${r}</td><td style="text-align:center">${rs.length}</td><td>${pkr(sal)}</td></tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+//  CLOCK
+// ══════════════════════════════════════════════
+function tick(){
+  const now=new Date();
+  document.getElementById('clock').textContent=now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+tick(); setInterval(tick,1000);
+
+// ══════════════════════════════════════════════
+//  OPEN ORDER MODAL HOOK
+// ══════════════════════════════════════════════
+const origOpenModal=openModal;
+window.openModal=function(id){
+  origOpenModal(id);
+  if(id==='m-add-booking') populateBookingRooms();
+  if(id==='m-add-order')   buildOrderModal();
+};
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+seed();
+renderDashboard();
+updatePendingBadge();
+</script>
+</body>
+</html>
