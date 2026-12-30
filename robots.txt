@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sadaf-fatima-dev.github.io/my-portfolio/sitemap.xml
