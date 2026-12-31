@@ -134,12 +134,12 @@ my-portfolio/
 ## SEO and metadata
 
 - Unique title and meta description, keywords, author, theme colour and `robots` directives.
-- Canonical, Open Graph and Twitter Card tags using the planned GitHub Pages base URL: `https://sadaf-fatima-dev.github.io/my-portfolio/`.
+- Canonical, Open Graph and Twitter Card tags using the live GitHub Pages base URL: `https://sadaf-fatima-dev.github.io/my-portfolio/`.
 - JSON-LD `Person` and `WebSite` structured data.
 - One `<h1>`, ordered section `<h2>` headings, descriptive image `alt` text, lazy loading + explicit width/height for below-the-fold images, and high-priority hero image loading.
 - `robots.txt`, `sitemap.xml`, web manifest and favicon set.
 
-> The canonical, Open Graph, sitemap and manifest URLs are prepared for `https://sadaf-fatima-dev.github.io/my-portfolio/`. If the repository name or hosting URL changes, update those files before publishing.
+> The canonical, Open Graph, sitemap and manifest URLs point to `https://sadaf-fatima-dev.github.io/my-portfolio/`. If the repository name or hosting URL changes, update those files before publishing.
 
 ## Verification performed
 
@@ -157,19 +157,23 @@ The existing demo files in `Web. Projects/` were also scanned for mobile overflo
 
 ## GitHub Pages deployment
 
-Everything is prepared for static deployment at **`https://sadaf-fatima-dev.github.io/my-portfolio/`** (planned — not yet live).
+**Live site:** **https://sadaf-fatima-dev.github.io/my-portfolio/** (HTTPS enforced; plain HTTP redirects with `301`).
 
-1. Review and commit the new/modified portfolio files. (Nothing has been committed or pushed yet.)
-2. Push to `main` of `sadaf-fatima-dev/my-portfolio`.
-3. In GitHub: **Settings → Pages → Build and deployment → Deploy from a branch → `main` / `/ (root)`** and save.
-4. Wait for the Pages deployment to finish. `.nojekyll` is included so files/folders are served as-is.
-5. Verify:
-   - `https://sadaf-fatima-dev.github.io/my-portfolio/` loads over HTTPS.
-   - CSS, JS, fonts and WebP images load; project demo links and the APK download work under `/my-portfolio/`.
-   - Contact form opens a pre-filled issue in `sadaf-fatima-dev/my-portfolio`.
-   - A missing URL shows the custom 404 page.
+Deployment runs through GitHub Actions using [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml):
 
-The repository's GitHub Pages setting and remote URL are unchanged; deployment is blocked only on commit/push approval and enabling Pages.
+1. Every push to `main` (or a manual `workflow_dispatch`) checks out the repository, configures Pages, uploads the repository root as the Pages artifact and deploys it with the official `actions/checkout`, `actions/configure-pages`, `actions/upload-pages-artifact` and `actions/deploy-pages` actions.
+2. In GitHub, **Settings → Pages → Build and deployment** is set to **GitHub Actions** (`build_type: workflow`). `.nojekyll` is included so the site is served as-is.
+3. All site asset links are relative, so the site works under the `/my-portfolio/` subpath. `404.html`, `sitemap.xml`, `robots.txt` and `site.webmanifest` are included in the deployed artifact.
+
+### Live verification (31 December 2026)
+
+The deployed site was checked with headless Chrome, axe-core and direct HTTP requests after the Pages workflow completed:
+
+- **Page and assets:** homepage, CSS, JS, all 4 fonts, favicon/manifest files and all 14 project WebP images return `200` over HTTPS; no failed requests, no third-party requests and no console errors.
+- **Responsive and accessibility:** 1440×900, 1024×768, 768×1024, 390×844 and 360×800 — no horizontal overflow, all images loaded with alt text, axe-core **0 violations**.
+- **Navigation and interactions:** desktop section navigation, mobile menu open/Escape-close/link-click behaviour, project filters (14 total / 11 Web / 3 Android) and the contact form's invalid state and pre-filled GitHub issue fallback all work on the live URL.
+- **Demos and download:** all 11 linked web demos return `200`; the DriodPilot APK returns `200` (`12,298,083` bytes, `application/vnd.android.package-archive`).
+- **404 and SEO metadata:** an unknown path returns HTTP `404` with the custom `404.html` page; canonical, Open Graph/Twitter tags, JSON-LD, manifest, sitemap and robots.txt are present and valid.
 
 ## Known limitations / information still needed
 
